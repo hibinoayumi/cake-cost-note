@@ -50,7 +50,7 @@ nav button{flex:1;max-width:320px;font-weight:700;border:0;background:none}nav b
 .buy{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;border-top:1px solid var(--line);padding:10px 0}.buy b{text-align:right}.buy span{color:var(--sub);font-size:14px}.buy .x{justify-self:end}
 #vb h3{margin:24px 0 6px;font-size:18px}#form{border-bottom:1px solid var(--line);padding-bottom:16px}#form .wide{grid-column:1/3}#form .add{grid-column:1/-1;margin:4px 0 0}
 .st{border-top:1px solid var(--line);padding:14px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px}.st h3{margin:0;font-size:17px}.st b{text-align:right;font-size:22px;line-height:1.2}.st p{grid-column:1/-1;margin:0}.st .low{color:var(--act);font-weight:700}
-#total{font-size:32px;font-weight:700}.st label{font-size:14px;color:var(--sub)}.st label input{color:var(--ink)}
+#total{font-size:32px;font-weight:700}button:disabled{opacity:.45;cursor:default}.st label{font-size:14px;color:var(--sub)}.st label input{color:var(--ink)}
 .made{display:grid;grid-template-columns:minmax(0,1fr) 96px;align-items:center;margin-top:24px}
 .pk{position:relative;display:block}.row .pk input{padding:6px 30px 6px 4px}.row .pk select{position:absolute;inset:0 0 0 auto;width:30px;padding:0;border:0;color:transparent;appearance:none;-webkit-appearance:none;background:linear-gradient(45deg,transparent 50%,var(--act) 50%) 9px 19px/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,var(--act) 50%) 15px 19px/6px 6px no-repeat}.pk option,.pk optgroup{color:var(--ink);background:var(--bg)}
 #add{background:#ffe3a3;color:#3a1d17;padding:12px 16px;font-size:14px}#keep button,#keep label.f{display:block;width:100%;margin-top:10px}#keep label.f{border:1px solid var(--line);background:var(--field);border-radius:10px;padding:10px;text-align:center;cursor:pointer}#keep label.f:focus-within{outline:3px solid #ffb52e}#file{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
@@ -85,7 +85,7 @@ nav button{flex:1;max-width:320px;font-weight:700;border:0;background:none}nav b
 <section id="vb" hidden><h2>買った日の値段</h2><p>卵やチョコレートなど、買うたびに変わる材料を残します。ここに残すと、ケーキの画面で「何日に買った分か」を選べます。</p>
 <div class="row" id="form"><label class="wide">材料の名前<input id="bn" data-b="n" list="names" autocomplete="off" style="text-align:left"></label><label class="wide">買った日<input type="date" id="bd" data-b="d"></label><label>値段（円）<input class="n" id="bp" data-b="p" inputmode="decimal"></label><label for="bb">買った量<span class="pk"><input class="n" id="bb" data-b="b" inputmode="decimal"><select data-qs="b" aria-label="買った量を選ぶ"></select></span></label><label>単位<select id="bu" data-b="u"></select></label><datalist id="names"></datalist><button class="add" id="addb">この買値を残す</button></div>
 <div id="buys"></div></section>
-<section id="vs" hidden><h2>家にある材料</h2><p>最後に数えた量に、買った量を足して、作ったケーキの分を引いています。実際と違っていたら「数え直す」を押してください。</p><div id="total"></div><p id="tnote"></p><div id="stock"></div></section>
+<section id="vs" hidden><h2>家にある材料</h2><p>最後に数えた量に、買った量を足して、作ったケーキの分を引いています。「＋ 買った」を押しまちがえたら「− 減らす」、実際の量と違っていたら「数え直す」を押してください。</p><div id="total"></div><p id="tnote"></p><div id="stock"></div></section>
 <section id="vh" hidden><h2>作った履歴</h2><p>残した時の値段のまま変わりません。あとで材料が値上がりしても大丈夫です。</p><div id="logs"></div>
 <div id="keep" hidden><h2>記録の控え</h2><p>記録は、このiPhoneの中だけにあります。アイコンを消したり機種を替えたりする前に、控えを取ってください。</p><p id="bk"></p>
 <button id="out">控えを取る（LINEやファイルに保存）</button><label class="f">控えから戻す<input type="file" id="file" accept=".txt,.json,text/plain,application/json"></label><button id="clear">見本や記録を全部消して、最初から始める</button></div></section>
@@ -131,8 +131,9 @@ const stock=n=>{const k=nm(n),B=buysOf(n),C=S.counts.filter(x=>nm(x.n)===k).sort
  let rest=c?c.q:0,bad=0;if(from)for(const x of B)if(at(x,x.d)>from){if(x.u===u)rest+=num(x.b)||0;else bad++}
  if(from)for(const l of S.log)if(at(l,l.t)>from)for(const i of l.items)if(nm(i.n)===k){if(i.u===u)rest-=(num(i.q)||0)*(l.k||1);else bad++}
  rest=Math.round(rest*1e6)/1e6;
+ const last=B.filter(x=>x.u===u&&from&&at(x,x.d)>from).sort((a,b)=>at(a,a.d)<at(b,b.d)?1:-1)[0]; // 「−」で取り消す、いちばん新しい買い物
  const v=src&&src.u===u&&rest>0?cost({p:src.p,b:src.b,q:rest}):null;
- return {n,k,u,c,src,bad,known:!!from,rest,v,need:Math.max(0,...its.filter(i=>i.u===u).map(i=>num(i.q)||0))}};
+ return {n,k,u,c,src,bad,last,known:!!from,rest,v,need:Math.max(0,...its.filter(i=>i.u===u).map(i=>num(i.q)||0))}};
 // 買った量の▼。今の単位を先頭に出し、選ぶと単位も一緒に入る
 const Q={g:[50,100,200,250,500,1000,2000,2500,5000,10000,25000],ml:[100,200,500,900,1000,1800,2000],個:[1,4,6,10,12,20,30,50,100]};
 const qopt=u=>'<option value="">選ぶ</option>'+[...new Set([u,'g','ml','個'])].map(k=>`<optgroup label="${k}">${(Q[k]||[1,2,3,5,10,20,50,100]).map(n=>`<option value="${n} ${k}">${n}${k}${n>=1000&&k==='g'?`（${n/1000}kg）`:n>=1000&&k==='ml'?`（${n/1000}L）`:''}</option>`).join('')}</optgroup>`).join('');
@@ -158,7 +159,7 @@ const drawStock=()=>{const all=[...new Map([...S.cakes.flatMap(c=>c.items),...S.
  const no=all.filter(x=>!x.known||x.v===null&&x.rest!==0).length;
  $('total').textContent='合計 約'+yen(all.reduce((a,x)=>a+(x.known&&x.v||0),0))+'分';$('tnote').textContent=no?`量か値段が分からない材料が${no}つあり、合計に入っていません。`:'いちばん新しい値段で計算しています。';
  $('stock').innerHTML=all.map(x=>{const low=!x.known?'':x.rest<0?'買った記録より多く使っています。数え直してください':x.need&&x.rest<x.need?'ケーキ1台分に足りません':x.need&&x.rest<x.need*2?'そろそろ買い足し':'';
-  return `<div class="st"><h3>${esc(x.n)}</h3><b>${x.known?(x.rest<0?'—':esc(qty(x.rest,x.u))):'まだ不明'}</b>${low?`<p class="low">${low}</p>`:''}<p>${x.c?`${esc(when(x.c.at))}に数えた：${esc(qty(x.c.q,x.c.u))}`:x.known?'まだ数えていません（買った記録から計算）':'まず今ある量を数えて入れてください'}${x.bad?`。単位が違う記録が${x.bad}件あり、計算に入っていません`:''}</p>${cnt===x.k?`<label>今ある量（${esc(x.u)}）<input class="n" id="cv" inputmode="decimal" value="${esc(cv)}"></label><button data-cs="${esc(x.n)}" style="align-self:end">この量にする</button>`:`<button data-co="${esc(x.k)}">数え直す</button><button data-bo="${esc(x.n)}">${x.src?.f?`＋ 買った（${esc(x.src.b)}${esc(x.src.u)}）`:'＋ 買った'}</button>`}</div>`}).join('')||'<p>まだ材料がありません。</p>'};
+  return `<div class="st"><h3>${esc(x.n)}</h3><b>${x.known?(x.rest<0?'—':esc(qty(x.rest,x.u))):'まだ不明'}</b>${low?`<p class="low">${low}</p>`:''}<p>${x.c?`${esc(when(x.c.at))}に数えた：${esc(qty(x.c.q,x.c.u))}`:x.known?'まだ数えていません（買った記録から計算）':'まず今ある量を数えて入れてください'}${x.bad?`。単位が違う記録が${x.bad}件あり、計算に入っていません`:''}</p>${cnt===x.k?`<label>今ある量（${esc(x.u)}）<input class="n" id="cv" inputmode="decimal" value="${esc(cv)}"></label><button data-cs="${esc(x.n)}" style="align-self:end">この量にする</button>`:`<button data-mi="${esc(x.n)}"${x.last?'':' disabled'}>− 減らす${x.last?`（${esc(x.last.b)}${esc(x.last.u)}）`:''}</button><button data-bo="${esc(x.n)}">${x.src?.f?`＋ 買った（${esc(x.src.b)}${esc(x.src.u)}）`:'＋ 買った'}</button><button data-co="${esc(x.k)}" style="grid-column:1/-1">数え直す</button>`}</div>`}).join('')||'<p>まだ材料がありません。</p>'};
 function draw(){
  const c=cake();S.cur=c.id;
  $('tabs').innerHTML=S.cakes.map(x=>`<button data-c="${esc(x.id)}" aria-pressed="${x===c}">${esc(x.n||'名前なし')}</button>`).join('')+'<button data-new>＋ 新しいケーキ</button>';
@@ -212,6 +213,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(d.db)drop('買値の記録を消しました（在庫からも引きました）',()=>S.buys=S.buys.filter(x=>x.id!==d.db));
  else if(d.co){cnt=d.co;cv='';draw();$('cv').focus()}
  else if(d.cs){const x=stock(d.cs),q=num(cv);if(q===null)say('今ある量を、数字で打ってください');else{cnt=null;drop(`数え直しました：${x.n} ${qty(q,x.u)}`,()=>S.counts.push({id:uid(),n:x.n,u:x.u,q,at:stamp()}))}}
+ else if(d.mi){const x=stock(d.mi),l=x.last;if(l)drop(`減らしました：${x.n} ${l.b}${l.u}（${day(l.d)}に買った分）`,()=>S.buys=S.buys.filter(y=>y.id!==l.id))}
  else if(d.bo){const x=stock(d.bo).src;if(x?.f&&cost({...x,q:1})!==null)drop(`買った分を足しました：${x.n} ${x.b}${x.u}`,()=>S.buys.push({id:uid(),at:stamp(),d:now().slice(0,10),n:x.n,p:x.p,b:x.b,u:x.u}));
   else{F={n:d.bo,d:'',p:x?.p??'',b:x?.b??'',u:x?.u||'個'};view='b';go();say('値段と量を確かめて「この買値を残す」を押してください')}}
  else if(b.id==='out')backup();
