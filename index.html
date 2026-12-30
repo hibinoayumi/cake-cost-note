@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <title>ケーキの原価ノート</title>
-<meta name="claude:search" content="ケーキ1ホールの原価を計算するスマホ向けの道具。材料ごとに、その時の買値・買った量・使う量を打ちこむと、原価・原価率・残る金額と、100gあたりの値段が出る。値段が決まっている材料は一度の登録で済み、作った日時ごとの原価と、買った日ごとの材料の値段を残せる。箱・保冷剤・袋・ろうそくの代金も1台ごとに入る。家にある材料の残りも、買った量と使った量から出す。いちご色の画面に、原価の内訳がケーキの層として描かれる。レシピ原価計算、cake cost calculator。">
+<meta name="claude:search" content="ケーキ1ホールの原価を計算するスマホ向けの道具。材料ごとに、その時の買値・買った量・使う量を打ちこむと、原価・原価率・残る金額と、100gあたりの値段が出る。4号・5号・6号など大きさごとの原価も並ぶ。値段が決まっている材料は一度の登録で済み、作った日時ごとの原価と、買った日ごとの材料の値段を残せる。箱・保冷剤・袋・ろうそくの代金も1台ごとに入る。家にある材料の残りも、買った量と使った量から出す。いちご色の画面に、原価の内訳がケーキの層として描かれる。レシピ原価計算、cake cost calculator。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#c9203a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="原価ノート">
@@ -21,6 +21,7 @@ button{cursor:pointer}input{width:100%}input.n{text-align:right}
 :focus-visible{outline:3px solid #ffb52e;outline-offset:1px}
 #tabs{display:flex;gap:8px;overflow-x:auto;padding:3px 0 10px}
 #tabs button{flex:none;border:1px solid #ffffff99;background:none;color:#fff}
+#sizes{display:flex;gap:8px;overflow-x:auto;padding:3px 0 12px}#sizes button,#sizes select{flex:none;border:1px solid #ffffff99;background:none;color:#fff;padding:5px 12px;line-height:1.25}#sizes button b{display:block;font-size:17px}#sizes button[aria-pressed=true]{background:#fff;color:#a5162d}#sizes select{width:92px}#sizes option{color:var(--ink);background:var(--bg)}
 #tabs button[aria-pressed=true]{background:#fff;color:#a5162d;font-weight:700}
 .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:16px;align-items:end}
 .big{font-size:clamp(38px,12vw,60px);font-weight:700;line-height:1.05}
@@ -66,13 +67,14 @@ nav button{flex:1;max-width:320px;font-weight:700;border:0;background:none}nav b
 <div id="add" hidden><b>先にホーム画面に追加してください</b><br>下の共有ボタン →「ホーム画面に追加」。ここで打った数字は、ホーム画面のアプリには移りません。</div>
 <header><div class="in"><h1>ケーキの原価ノート <span id="ver"></span></h1>
 <div id="hc"><div id="tabs"></div>
-<div class="top"><div><small>1ホールの原価</small><div class="big" id="cost"></div><small id="sub"></small></div><div><div id="cake" aria-hidden="true"></div><i></i></div></div>
+<div id="sizes"></div>
+<div class="top"><div><small id="hole">1ホールの原価</small><div class="big" id="cost"></div><small id="sub"></small></div><div><div id="cake" aria-hidden="true"></div><i></i></div></div>
 <div id="warn" hidden></div></div></div></header>
 <main class="in">
 <section id="vc">
 <div class="sell"><label>売る値段（円）<input class="n" id="price" inputmode="decimal"></label><div>残るお金<b id="left"></b></div><div>原価率<b id="rate"></b></div></div>
 <div class="tgt"><label for="goal">原価率を</label><input class="n" id="goal" inputmode="decimal"><span>％にするなら <b id="sug"></b></span></div>
-<h2><label for="cname">このケーキ</label></h2><input id="cname">
+<h2><label for="cname">このケーキの名前</label></h2><input id="cname"><p id="znote" style="margin-top:8px"></p>
 <h2>材料</h2><p>買った値段も量も、その時の数字をそのまま打ってください。最初に入っているのは見本の数字です。</p>
 <details><summary>値札をカメラで読むには（iPhone）</summary><ol><li>「値段」か「買った量」の数字を消して、空の欄を長押しする</li><li>出てきた「テキストをスキャン」を押す（カメラの絵だけのこともあります）</li><li>値札の数字にカメラを向けて、「入力」を押す</li></ol></details>
 <div id="items" class="ing"></div>
@@ -81,7 +83,7 @@ nav button{flex:1;max-width:320px;font-weight:700;border:0;background:none}nav b
 <div id="packs" class="ing"></div><button class="add" id="addp">＋ ほかの包むものを足す</button>
 <div class="made"><label for="made">何台作った？</label><input class="n" id="made" inputmode="decimal"></div>
 <button id="rec">今の日時で、この原価を履歴に残す</button>
-<div class="two"><button id="dup">写して別のケーキを作る</button><button id="delc">このケーキを消す</button></div>
+<div class="two"><button id="dup">写して別のケーキを作る</button><button id="delc">この大きさを消す</button></div>
 </section>
 <section id="vb" hidden><h2>買った日の値段</h2><p>卵やチョコレートなど、買うたびに変わる材料を残します。同じ名前のものは、お店が違っても1つにまとまり、累計が出ます。</p>
 <div class="row" id="form"><label class="wide" for="bn">材料の名前（お店の名前は入れない）<span class="pk"><input id="bn" data-b="n" autocomplete="off" placeholder="例：卵" style="padding-left:10px"><select id="bq" aria-label="前に使った名前から選ぶ"></select></span></label><label class="wide">買ったお店（なくてもよい）<input id="bs" data-b="s" list="shops" autocomplete="off"></label><label class="wide">買った日<input type="date" id="bd" data-b="d"></label><label>値段（円）<input class="n" id="bp" data-b="p" inputmode="decimal"></label><label for="bb">買った量<span class="pk"><input class="n" id="bb" data-b="b" inputmode="decimal"><select data-qs="b" aria-label="買った量を選ぶ"></select></span></label><label>単位<select id="bu" data-b="u"></select></label><datalist id="shops"></datalist><button class="add" id="addb">この買値を残す</button></div>
@@ -94,7 +96,7 @@ nav button{flex:1;max-width:320px;font-weight:700;border:0;background:none}nav b
 <nav><button id="nc">ケーキ</button><button id="nb">買値</button><button id="ns">在庫</button><button id="nh">履歴</button></nav>
 <div id="toast" role="status" hidden><span></span><button id="undo">元に戻す</button></div>
 <script>{
-const V='12/30-6'; // 直したら必ず変える。開いたとき、置き場の番号と違えば新しくする
+const V='12/30-7'; // 直したら必ず変える。開いたとき、置き場の番号と違えば新しくする
 const $=i=>document.getElementById(i),K='cake-cost-v1',U=['g','ml','個','枚','本','パック','袋'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const num=s=>{const t=String(s??'').normalize('NFKC').replace(/[,\s円]/g,'');return /^(\d+\.?\d*|\.\d+)$/.test(t)?+t:null};
@@ -112,7 +114,7 @@ const item=(n='',p='',b='',u='g',q='',f='',r='')=>({n,p,b,u,q,f,r}); // f＝い�
 const seed=()=>({cakes:[{id:'c0',n:'いちごのショートケーキ 5号',price:6500,items:[...M.map((m,i)=>item(...m,i<2?'f'+i:'')),...PK.map((m,i)=>({...item(...m.slice(0,5),'pk'+i),g:1}))]}],cur:'c0',goal:30,log:[],buys:[],counts:[],made:'1',pk:1});
 // 試作1の保存データ（材料の買値が別の一覧）を、今の形に直す
 const conv=s=>{if(Array.isArray(s?.mats)){s.cakes?.forEach(c=>c.items=c.items.map(i=>{const m=s.mats.find(x=>x.id===i.m)||{};return item(m.n,m.p,m.q,m.u,i.q)}));delete s.mats;delete s.view}if(s&&!Array.isArray(s.log))s.log=[];if(s&&!Array.isArray(s.buys))s.buys=[];if(s&&!Array.isArray(s.counts))s.counts=[];if(s)s.made??='1';if(s&&!s.pk){s.cakes?.forEach(c=>PK.forEach((m,i)=>{const o=c.items.filter(x=>m[5].test(x.n));if(o.length)o.forEach(x=>x.g=1);else c.items.push({...item(m[0],'','',m[3],'','pk'+i),g:1})}));s.pk=1}return s};
-let S,P=[],view='c',open=-1,F={n:'',s:'',d:'',p:'',b:'',u:'個'},cnt=null,cv='',old=null,timer;
+let S,P=[],view='c',open=-1,F={n:'',s:'',d:'',p:'',b:'',u:'個'},cnt=null,cv='',GI=[],old=null,timer;
 const ok=s=>s&&Array.isArray(s.cakes)&&s.cakes.length;
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch{}};
 const cake=()=>S.cakes.find(c=>c.id===S.cur)||S.cakes[0];
@@ -154,6 +156,7 @@ function calc(){
  const pk=r.reduce((a,x)=>a+(x.g&&x.v||0),0);$('cost').textContent=yen(t);$('sub').innerHTML=`材料 ${yen(t-pk)}<br>箱など ${yen(pk)}`;
  r.forEach((x,i)=>{const e=$('v'+i);if(e)e.textContent=x.v===null?'—':x.g&&!String(c.items[i].q??'').trim()?'なし':yen(x.v)});
  c.items.forEach((it,i)=>{const e=$('per'+i);if(e)e.textContent=per(it.p,it.b,it.u)});
+ drawSizes();
  const miss=r.filter(x=>x.v===null).map(x=>x.n);
  $('warn').hidden=!miss.length;$('warn').textContent='数字が足りないので、原価に入っていません：'+miss.join('、');
  $('left').textContent=p===null?'—':yen(p-t);$('rate').textContent=p>0?(t/p*100).toFixed(1)+'％':'—';
@@ -172,8 +175,9 @@ const drawStock=()=>{const all=[...new Map([...S.cakes.flatMap(c=>c.items),...S.
   return `<div class="st"><h3>${esc(x.n)}</h3><b>${x.known?(x.rest<0?'—':esc(qty(x.rest,x.u))):'まだ不明'}</b>${low?`<p class="low">${low}</p>`:''}<p>${x.c?`${esc(when(x.c.at))}に数えた：${esc(qty(x.c.q,x.c.u))}`:x.known?'まだ数えていません（買った記録から計算）':'まず今ある量を数えて入れてください'}${x.bad?`。単位が違う記録が${x.bad}件あり、計算に入っていません`:''}${x.sum?`<br>${esc(x.sum)}`:''}</p>${cnt===x.k?`<label>今ある量（${esc(x.u)}）<input class="n" id="cv" inputmode="decimal" value="${esc(cv)}"></label><button data-cs="${esc(x.n)}" style="align-self:end">この量にする</button>`:`<button data-mi="${esc(x.n)}"${x.last?'':' disabled'}>− 減らす${x.last?`（${esc(x.last.b)}${esc(x.last.u)}）`:''}</button><button data-bo="${esc(x.n)}">${x.src?.f?`＋ 買った（${esc(x.src.b)}${esc(x.src.u)}）`:'＋ 買った'}</button><button data-co="${esc(x.k)}" style="grid-column:1/-1">数え直す</button>`}</div>`}).join('')||'<p>まだ材料がありません。</p>'};
 function draw(){
  const c=cake();S.cur=c.id;
- $('tabs').innerHTML=S.cakes.map(x=>`<button data-c="${esc(x.id)}" aria-pressed="${x===c}">${esc(x.n||'名前なし')}</button>`).join('')+'<button data-new>＋ 新しいケーキ</button>';
- $('price').value=c.price??'';$('goal').value=S.goal??'';$('cname').value=c.n;
+ GI=grp(c).map(x=>x.id);const seen=new Set(),tabs=S.cakes.filter(x=>!seen.has(gk(x))&&seen.add(gk(x)));
+ $('tabs').innerHTML=tabs.map(x=>{const on=gk(x)===gk(c);return `<button data-c="${esc(on?c.id:x.id)}" aria-pressed="${on}">${esc(bof(x.n)||'名前なし')}</button>`}).join('')+'<button data-new>＋ 新しいケーキ</button>';
+ $('price').value=c.price??'';$('goal').value=S.goal??'';$('cname').value=bof(c.n);$('hole').textContent=(zof(c.n)===null?'':zof(c.n)+'号 ')+'1ホールの原価';
  const R=c.items.map((it,i)=>{const f=(k,l)=>`<label>${l}<input class="n" id="${k}${i}" data-i="${i}" data-k="${k}" inputmode="decimal" value="${esc(it[k])}"></label>`;
   const top=(tag)=>`${tag}<b id="v${i}"></b><button class="x" data-di="${i}" aria-label="${esc(it.n)}を外す">外す</button>`;
   if(it.f&&open!==i)return `<div class="row">${top(`<strong class="half">${esc(it.n||'名前なし')}</strong>`)}<span class="per half">いつもの値段<br><span id="per${i}"></span>${buysOf(it.n).some(x=>x.p!==it.p||x.b!==it.b||x.u!==it.u)?'<br>値段の違う買値があります。買った日で選ぶなら「直す」を押して、「いつも同じ値段」の印を外してください':''}</span><button data-op="${i}" aria-label="${esc(it.n)}の値段を直す">直す</button>${f('q',(it.g?'数（':'使う量（')+esc(it.u)+'）')}</div>`;
@@ -190,7 +194,20 @@ function draw(){
  $('bk').textContent=S.bk?`最後に控えを取った日：${day(S.bk)}`:'まだ控えを取っていません。';drawStock();$('made').value=S.made;
  $('logs').innerHTML=S.log.length?[...S.log].sort((a,b)=>a.t<b.t?1:-1).map(l=>`<div class="log"><h3>${esc(l.n||'名前なし')}</h3><p>${esc(when(l.t))}${(l.k||1)!==1?`・${l.k}台（合わせて ${yen(l.c*l.k)}）`:''}</p><div class="big">${yen(l.c)}</div><p>${num(l.price)>0?`${yen(num(l.price))}で売って、残るお金 ${yen(num(l.price)-l.c)}・原価率 ${(l.c/num(l.price)*100).toFixed(1)}％`:'売る値段は入っていません'}</p><details><summary>材料と、その時の値段（1台分）</summary><table>${l.items.map(i=>`<tr><td>${esc(i.n||'名前なし')}${i.d?`（${esc(day(i.d))}に買った分）`:''}<br>${esc(i.b)}${esc(i.u)} ${esc(i.p)}円 のうち ${esc(i.q)}${esc(i.u)}</td><td>${yen(cost(i)||0)}</td></tr>`).join('')}</table><label>作った日時を直す<input type="datetime-local" id="t-${esc(l.id)}" data-t="${esc(l.id)}" value="${esc(l.t)}"></label><button class="x" data-dl="${esc(l.id)}">この履歴を消す</button></details></div>`).join(''):'<p>まだありません。ケーキの画面の下にある赤いボタンを押すと、ここに残ります。</p>';
  calc()}
-const fresh=()=>({id:uid(),n:'新しいケーキ',price:'',items:JSON.parse(JSON.stringify(cake().items.filter(i=>i.g)))}); // 箱などは、今のケーキと同じものを最初から入れる
+const fresh=()=>({id:uid(),n:'新しいケーキ'+(k=>k?k+1:'')(S.cakes.filter(x=>x.n.startsWith('新しいケーキ')).length),price:'',items:JSON.parse(JSON.stringify(cake().items.filter(i=>i.g)))}); // 箱などは、今のケーキと同じものを最初から入れる
+// 大きさは名前の「5号」から読む。同じ名前で号数だけ違うケーキを、1つの組として上に並べる
+const RZ=/(\d+(?:\.\d+)?)\s*号/,zof=n=>{const m=String(n??'').normalize('NFKC').match(RZ);return m?+m[1]:null},bof=n=>String(n??'').normalize('NFKC').replace(RZ,'').replace(/\s+/g,' ').trim();
+const gk=c=>zof(c.n)===null?'#'+c.id:bof(c.n),grp=c=>S.cakes.filter(x=>gk(x)===gk(c)).sort((a,b)=>zof(a.n)-zof(b.n));
+const sum=its=>{const v=its.map(cost);return !v.length||v.includes(null)?null:v.reduce((a,x)=>a+x,0)};
+// 高さが同じで直径だけ変わるとみて、量を（号数の比）の2乗でふやす・へらす。箱などの数は変えない
+const resize=(c,z)=>{const k=(z/zof(c.n))**2;return c.items.map(i=>{const q=num(i.q);return {...i,q:i.g||q===null?i.q:String(+(q*k).toFixed((i.u==='g'||i.u==='ml')&&q*k>=10?0:1)||+(q*k).toFixed(3))}})};
+const drawSizes=()=>{const c=cake(),z=zof(c.n),g=grp(c),have=g.map(x=>zof(x.n)),all=[4,5,6],b=(a,t,v,on)=>`<button ${a} aria-pressed="${on}"><b>${t}</b>${v}</button>`;
+ if(z===null){$('sizes').innerHTML=all.map(n=>b(`data-z="${n}"`,n+'号','',false)).join('')+zsel(all);$('znote').textContent='このケーキが何号かを上で選ぶと、ほかの大きさの原価も出ます。';return}
+ const L=[...g.map(x=>({z:zof(x.n),h:b(`data-c="${esc(x.id)}"`,zof(x.n)+'号',(v=>v===null?'数字が不足':yen(v))(sum(x.items)),x===c)})),...all.filter(n=>!have.includes(n)).map(n=>({z:n,h:b(`data-z="${n}"`,n+'号',(v=>v===null?'作る':'約'+yen(v))(sum(resize(c,n))),false)}))].sort((a,b)=>a.z-b.z);
+ $('sizes').innerHTML=L.map(x=>x.h).join('')+zsel([...have,...all]);$('znote').textContent=`「約」がついた大きさは、${z}号の量から計算した目安です。押すと、その大きさのレシピができて、量を直せます。`};
+const zsel=no=>`<select id="zs" aria-label="ほかの号数"><option value="">ほか</option>${[3,4,5,6,7,8,9,10,12].filter(n=>!no.includes(n)).map(n=>`<option value="${n}">${n}号</option>`).join('')}</select>`;
+const toSize=n=>{const c=cake(),z=zof(c.n);if(z===null){edited();c.n=(bof(c.n)+` ${n}号`).trim();go();return}
+ drop(`${n}号を作りました。量は目安です。箱の値段も確かめてください`,()=>{const x={id:uid(),n:`${bof(c.n)} ${n}号`.trim(),price:'',items:resize(c,n)};S.cakes.push(x);S.cur=x.id});scrollTo(0,0)};
 const say=(msg,u)=>{$('toast').firstElementChild.textContent=msg;$('undo').hidden=!u;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,8000)};
 const drop=(msg,f)=>{old=JSON.stringify(S);f();open=-1;draw();say(msg,true)};
 const go=()=>{open=-1;cnt=null;draw();scrollTo(0,0)};
@@ -198,7 +215,7 @@ const edited=()=>{$('toast').hidden=true};
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
  if(t.id==='cv'){cv=t.value;return}
  if(t.id==='made')S.made=t.value;else if(t.id==='price')cake().price=t.value;else if(t.id==='goal')S.goal=t.value;
- else if(t.id==='cname'){cake().n=t.value;const b=document.querySelector('#tabs [aria-pressed=true]');if(b)b.textContent=t.value||'名前なし'}
+ else if(t.id==='cname'){const c=cake(),b=bof(t.value),nz=zof(t.value)??zof(c.n);S.cakes.forEach(x=>{if(GI.includes(x.id)){const z=x===c?nz:zof(x.n);x.n=(b+(z===null?'':` ${z}号`)).trim()}});const e=document.querySelector('#tabs [aria-pressed=true]');if(e)e.textContent=b||'名前なし'}
  else if(d.i){const it=cake().items[+d.i],x=(d.k==='p'||d.k==='b')&&!e.isComposing&&num(t.value)===null&&scan(t.value,d.k);
   if(x){t.value=x.v;if(x.u){it.u=x.u;$('u'+d.i).value=x.u}}it[d.k]=t.value;if(d.k!=='q')it.r='';same(it);if(d.k!=='q')when2(+d.i)}
  else if(d.b){const x=(d.b==='p'||d.b==='b')&&!e.isComposing&&num(t.value)===null&&scan(t.value,d.b);if(x){t.value=x.v;if(x.u)F.u=$('bu').value=x.u}F[d.b]=t.value;return}else return;edited();calc()});
@@ -208,6 +225,7 @@ const backup=async()=>{const d=now().slice(0,10),mark=()=>{S.bk=d;draw()},f=new 
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let s=null;try{s=conv(JSON.parse(await f.text()))}catch{}
  if(!ok(s)||!s.cakes.every(c=>Array.isArray(c.items))){say('このファイルは、このアプリの控えではないようです');return}drop('控えから戻しました',()=>{S=s;view='c'})};
 document.addEventListener('change',e=>{const d=e.target.dataset;
+ if(e.target.id==='zs'){const n=+e.target.value;if(n)toSize(n);return}
  if(e.target.id==='bq'){const n=e.target.value,l=buysOf(n)[0];if(!n)return;F.n=n;if(l&&!F.b)F.u=l.u;draw();$('bp').focus();return}
  if(d.mg){const b=e.target.value;if(b)drop(`「${d.mg}」を「${b}」にまとめました`,()=>merge(d.mg,b));return}
  if(d.qs){const [n,u]=e.target.value.split(' ');if(!u)return;const put=(k,v)=>{const x=$(d.qs==='b'?'b'+k:k+d.qs);x.value=v;x.dispatchEvent(new Event('input',{bubbles:true}))};put('u',u);put('b',n);e.target.innerHTML=qopt(u)}
@@ -235,10 +253,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.id==='addb'){edited();if(!nm(F.n)||cost({p:F.p,b:F.b,q:1})===null)say('材料の名前・値段・買った量を打ってください');else{const x={...F,id:uid(),at:stamp(),d:F.d||now().slice(0,10)};S.buys.push(x);F={n:'',s:'',d:'',p:'',b:'',u:F.u};draw();say(`残しました：${day(x.d)}の${x.n}`)}}
  else if(b.id==='rec'){const c=cake(),v=c.items.map(cost),k=num(S.made);edited();if(!(k>0))say('何台作ったかを、数字で打ってください');else if(!v.length||v.includes(null))say('まだ残していません。数字が足りない材料があります');else{const n=now();S.made='1';S.log.push({id:uid(),t:n,at:stamp(),k,n:c.n,price:c.price,c:v.reduce((a,x)=>a+x,0),items:c.items.filter(i=>!i.g||String(i.q??'').trim()).map(i=>({...i,d:S.buys.find(x=>x.id===i.r)?.d||''}))});draw();say(`残しました：${when(n)}`)}}
  else if(d.c){S.cur=d.c;go()}
+ else if(d.z)toSize(+d.z);
  else if('new'in d){edited();const c=fresh();S.cakes.push(c);S.cur=c.id;go();$('cname').select()}
  else if(d.di)drop('材料を外しました',()=>cake().items.splice(+d.di,1));
  else if(b.id==='dup'){edited();const c=JSON.parse(JSON.stringify(cake()));c.id=uid();c.n+='（写し）';S.cakes.push(c);S.cur=c.id;go()}
- else if(b.id==='delc')drop('ケーキを消しました',()=>{const f=fresh();S.cakes=S.cakes.filter(c=>c!==cake());if(!S.cakes.length)S.cakes.push(f);S.cur=S.cakes[0].id});
+ else if(b.id==='delc')drop('ケーキを消しました',()=>{const f=fresh(),me=cake(),nx=grp(me).find(x=>x!==me);S.cakes=S.cakes.filter(c=>c!==me);if(!S.cakes.length)S.cakes.push(f);S.cur=(nx||S.cakes[0]).id});
  else if(b.id==='undo'&&old){S=JSON.parse(old);old=null;$('toast').hidden=true;draw()}});
 const start=d=>{view=['h','b','s'].includes(d?.view)?d.view:'c';if(d?.F)F=d.F;cnt=d?.cnt??null;cv=d?.cv??'';let s=conv(d?.S);if(!ok(s))try{s=conv(JSON.parse(localStorage.getItem(K)))}catch{}S=ok(s)?s:seed();draw()};
 if(!window.claude&&location.protocol==='https:'){$('keep').hidden=false;navigator.serviceWorker?.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{});
