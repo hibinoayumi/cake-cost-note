@@ -30,10 +30,14 @@ const hear=(txt,today=now().slice(0,10))=>{const s=txt.normalize('NFKC').replace
  const c=/(\d+(?:\.\d+)?)(個|こ|コ|ケ(?!月)|枚|本|粒|袋|切れ|キログラム|グラム|kg|g|ml)/.exec(s);
  return {d:d||null,ng:seen&&!d,q:c?c[1]+({こ:'個',コ:'個',ケ:'個',グラム:'g',キログラム:'kg'}[c[2]]||c[2]):null}};
 // ── 文字を線の形にして重ねる ──
-const EM=5.8306,isK=c=>/[\u3041-\u30ff]/.test(c);
+const EM=5.8306,LINE=.0815; // LINE＝線の太さ（字の大きさに対する割合）。元の「年・月・日」に合わせ、どの字も近い太さにする。画数の多い字は黒くつぶれるので、太らせるのは.009まで
+const thin=new Map(),stem=c=>{if(thin.has(c))return thin.get(c); // その字のもとの線の太さを、面積と輪郭の長さから出す
+ let A=0,P=0,x=0,y=0,sx=0,sy=0;const ln=(a,b)=>{A+=x*b-a*y;P+=Math.hypot(a-x,b-y);x=a;y=b};
+ for(const o of font.charToGlyph(c).getPath(0,0,1000).commands){if(o.type==='M'){x=sx=o.x;y=sy=o.y}else if(o.type==='L')ln(o.x,o.y);else if(o.type==='Z')ln(sx,sy);else{const a=x,b=y;for(let i=1;i<=8;i++){const t=i/8,u=1-t;o.type==='Q'?ln(u*u*a+2*u*t*o.x1+t*t*o.x,u*u*b+2*u*t*o.y1+t*t*o.y):ln(u*u*u*a+3*u*u*t*o.x1+3*u*t*t*o.x2+t*t*t*o.x,u*u*u*b+3*u*u*t*o.y1+3*u*t*t*o.y2+t*t*t*o.y)}}}
+ A=Math.abs(A/2);const w=P?(P/2-Math.sqrt(Math.max(0,P*P/4-4*A)))/2/1000:LINE;thin.set(c,w);return w};
 const adv=c=>c==='、'?.55:font.charToGlyph(c).advanceWidth/font.unitsPerEm,wide=(t,em)=>[...t].reduce((a,c)=>a+adv(c)*em,0);
 const foot=(y,c,em)=>y-font.charToGlyph(c).getPath(0,0,em).getBoundingBox().y2; // 元の字の下の端にそろえる
-const pen=()=>{const g=new Map();return {g,t(s,x,y,em){for(const c of s){const w=em*(isK(c)?.014:.004),k=w.toFixed(4);g.set(k,(g.get(k)||'')+font.charToGlyph(c).getPath(x,y,em).toPathData(3));x+=adv(c)*em}return x}}};
+const pen=()=>{const g=new Map();return {g,t(s,x,y,em){for(const c of s){const w=em*Math.min(.009,Math.max(.002,LINE-stem(c))),k=w.toFixed(4);g.set(k,(g.get(k)||'')+font.charToGlyph(c).getPath(x,y,em).toPathData(3));x+=adv(c)*em}return x}}};
 const wrap=(t,em,room)=>{const L=[];for(const part of t.split('\n').map(x=>x.trim()).filter(Boolean)){let l='';for(const w of part.match(/[^、]+、?|、/g)||[]){if(l&&wide(l+w.replace(/、$/,''),em)>room){L.push(l);l=''}for(const c of w){if(l&&c!=='、'&&wide(l+c,em)>room){L.push(l);l=''}l+=c}}L.push(l)}return L};
 const layout=x=>{const o=org(x),P=pen(),boxes=[],L=X(566),R=X(2230);let small=null;
  const bad=[...new Set([...(x.n+x.m+x.t+x.q).replace(/\s/g,'')])].filter(c=>font.charToGlyphIndex(c)===0);if(bad.length)throw Object.assign(Error('glyph'),{bad});
