@@ -94,7 +94,7 @@ nav button{flex:1;max-width:320px;font-weight:700;border:0;background:none}nav b
 <nav><button id="nc">ケーキ</button><button id="nb">買値</button><button id="ns">在庫</button><button id="nh">履歴</button></nav>
 <div id="toast" role="status" hidden><span></span><button id="undo">元に戻す</button></div>
 <script>{
-const V='12/30-5'; // 直したら必ず変える。開いたとき、置き場の番号と違えば新しくする
+const V='12/30-6'; // 直したら必ず変える。開いたとき、置き場の番号と違えば新しくする
 const $=i=>document.getElementById(i),K='cake-cost-v1',U=['g','ml','個','枚','本','パック','袋'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const num=s=>{const t=String(s??'').normalize('NFKC').replace(/[,\s円]/g,'');return /^(\d+\.?\d*|\.\d+)$/.test(t)?+t:null};
@@ -161,8 +161,10 @@ function calc(){
  const s=[...r.filter(x=>!x.g),{n:'箱など',v:pk}].filter(x=>x.v>0).sort((a,b)=>b.v-a.v),l=s.slice(0,4),o=s.slice(4).reduce((a,x)=>a+x.v,0);if(o)l.push({n:'ほか',v:o});
  $('cake').innerHTML=(l.length?l:[{n:'',v:1}]).map((x,i)=>{const h=Math.max(6,(x.v/(t||1))*150);return `<div style="height:${h}px;background:${col[i]}">${h>=17?esc(x.n):''}</div>`}).join('');
  save()}
-const when2=i=>{const e=$('r'+i),it=cake().items[i];if(!e)return;const l=buysOf(it.n);
- e.innerHTML=`<option value="">選んでいない（上に打った値段）</option>`+l.map(x=>`<option value="${esc(x.id)}"${x.id===it.r?' selected':''}>${esc(day(x.d))}${nm(x.s)?'　'+esc(x.s):''}　${esc(x.p)}円／${esc(x.b)}${esc(x.u)}</option>`).join('')+(it.r&&l.some(x=>x.id===it.r)?'':'<option value="+">＋ 上の値段を、今日買った分として残す</option>')};
+// 同じ名前の買値を先に、名前が違う買値もその下に全部出す（「チョコ」と「チョコレート」のような違いで、出てこなくならないように）
+const when2=i=>{const e=$('r'+i),it=cake().items[i];if(!e)return;const l=buysOf(it.n),o=S.buys.filter(x=>!l.includes(x)).sort((a,b)=>nm(a.n)<nm(b.n)?-1:nm(a.n)>nm(b.n)?1:a.d<b.d?1:-1);
+ const op=(x,n)=>`<option value="${esc(x.id)}"${x.id===it.r?' selected':''}>${n?esc(x.n)+'　':''}${esc(day(x.d))}${nm(x.s)?'　'+esc(x.s):''}　${esc(x.p)}円／${esc(x.b)}${esc(x.u)}</option>`;
+ e.innerHTML=`<option value="">${l.length?`ここを押して選ぶ（${l.length}回分あります）`:o.length?'同じ名前なし。押すとほかが出ます':'買値の記録がまだありません'}</option>`+l.map(x=>op(x)).join('')+(it.r&&l.some(x=>x.id===it.r)?'':'<option value="+">＋ 上の値段を、今日買った分として残す</option>')+(o.length?`<optgroup label="名前が違う買値">${o.map(x=>op(x,1)).join('')}</optgroup>`:'')};
 const drawStock=()=>{const all=[...new Map([...S.cakes.flatMap(c=>c.items),...S.buys,...S.counts].filter(x=>nm(x.n)).map(x=>[nm(x.n),x.n])).values()].map(stock);
  const no=all.filter(x=>!x.known||x.v===null&&x.rest!==0).length;
  $('total').textContent='合計 約'+yen(all.reduce((a,x)=>a+(x.known&&x.v||0),0))+'分';$('tnote').textContent=no?`量か値段が分からない材料が${no}つあり、合計に入っていません。`:'いちばん新しい値段で計算しています。';
@@ -174,7 +176,7 @@ function draw(){
  $('price').value=c.price??'';$('goal').value=S.goal??'';$('cname').value=c.n;
  const R=c.items.map((it,i)=>{const f=(k,l)=>`<label>${l}<input class="n" id="${k}${i}" data-i="${i}" data-k="${k}" inputmode="decimal" value="${esc(it[k])}"></label>`;
   const top=(tag)=>`${tag}<b id="v${i}"></b><button class="x" data-di="${i}" aria-label="${esc(it.n)}を外す">外す</button>`;
-  if(it.f&&open!==i)return `<div class="row">${top(`<strong class="half">${esc(it.n||'名前なし')}</strong>`)}<span class="per half">いつもの値段<br><span id="per${i}"></span></span><button data-op="${i}" aria-label="${esc(it.n)}の値段を直す">直す</button>${f('q',(it.g?'数（':'使う量（')+esc(it.u)+'）')}</div>`;
+  if(it.f&&open!==i)return `<div class="row">${top(`<strong class="half">${esc(it.n||'名前なし')}</strong>`)}<span class="per half">いつもの値段<br><span id="per${i}"></span>${buysOf(it.n).some(x=>x.p!==it.p||x.b!==it.b||x.u!==it.u)?'<br>値段の違う買値があります。買った日で選ぶなら「直す」を押して、「いつも同じ値段」の印を外してください':''}</span><button data-op="${i}" aria-label="${esc(it.n)}の値段を直す">直す</button>${f('q',(it.g?'数（':'使う量（')+esc(it.u)+'）')}</div>`;
   return `<div class="row">${top(`<input class="nm" id="n${i}" data-i="${i}" data-k="n" aria-label="材料の名前" placeholder="材料の名前" value="${esc(it.n)}">`)}${f('p','値段（円）')}<label for="b${i}">買った量<span class="pk"><input class="n" id="b${i}" data-i="${i}" data-k="b" inputmode="decimal" value="${esc(it.b)}"><select data-qs="${i}" aria-label="買った量を選ぶ">${qopt(it.u)}</select></span></label><label>単位<select id="u${i}" data-i="${i}" data-k="u">${U.map(u=>`<option${u===it.u?' selected':''}>${u}</option>`).join('')}</select></label>${f('q','使う量')}<span class="per" id="per${i}"></span>${it.f?'':`<label class="per">いつ買った分？<select id="r${i}" data-r="${i}"></select></label>`}<label class="chk"><input type="checkbox" id="f${i}" data-f="${i}"${it.f?' checked':''}>いつも同じ値段（ほかのケーキでも使う）</label>${it.f?`<button class="per" data-op="-1">値段を直し終わった</button>`:''}</div>`});
  $('items').innerHTML=R.filter((_,i)=>!c.items[i].g).join('');$('packs').innerHTML=R.filter((_,i)=>c.items[i].g).join('');
  c.items.forEach((_,i)=>when2(i));
@@ -212,7 +214,7 @@ document.addEventListener('change',e=>{const d=e.target.dataset;
  else if(d.k==='u'||d.b==='u'){document.querySelector(`[data-qs="${d.i??'b'}"]`).innerHTML=qopt(e.target.value)}
  else if(d.r){edited();const it=cake().items[+d.r],v=e.target.value;
   if(v==='+'){if(!nm(it.n)||cost({...it,q:1})===null){draw();say('名前・値段・買った量を打ってから残してください');return}const x={id:uid(),at:stamp(),d:now().slice(0,10),n:it.n,p:it.p,b:it.b,u:it.u};S.buys.push(x);it.r=x.id;draw();say(`残しました：${day(x.d)}の${it.n}`)}
-  else{const x=S.buys.find(y=>y.id===v);it.r=x?x.id:'';if(x)Object.assign(it,{p:x.p,b:x.b,u:x.u});draw()}}
+  else{const x=S.buys.find(y=>y.id===v);it.r=x?x.id:'';if(x)Object.assign(it,{n:x.n,p:x.p,b:x.b,u:x.u});draw()}}
  else if(d.f){edited();const it=cake().items[+d.f];if(e.target.checked){let o;S.cakes.forEach(c=>c.items.forEach(i=>{if(i.f&&i.n&&i.n===it.n)o=i.f}));it.f=o||uid();it.r='';same(it);open=-1}else{it.f='';open=-1}draw()}
  else if(d.t&&e.target.value){const l=S.log.find(x=>x.id===d.t);if(l){l.t=e.target.value;draw()}}});
 $('pick').onchange=e=>{const v=e.target.value;if(!v)return;edited();
