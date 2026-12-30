@@ -42,6 +42,9 @@ const layout=x=>{const o=org(x),P=pen(),boxes=[],L=X(566),R=X(2230);let small=nu
  if(x.m&&x.m!==o.m){boxes.push([L,Y(202),R,Y(545)]);const room=X(2228)-X(605);let em=EM,l,lh;for(;;em*=.97){l=wrap(x.m,em,room);lh=l.length<3?Math.max(131*K*.045,em*1.2):em*1.13;if(em*.95+(l.length-1)*lh<=Y(541)-Y(206)||em<2)break}if(em<5.5)small=Math.min(small??9,em);
   const mid=(Y(206)+Y(541))/2,h=em*.93+(l.length-1)*lh;l.forEach((s,i)=>P.t(s,X(605),l.length<3?foot(Y(l.length<2?418:352),'粉',em)+i*lh:mid-h/2+em*.82+i*lh,em))}
  if(x.q){boxes.push([L,Y(562),R,Y(701)]);const y=foot(Y(677),'個',EM),a=/^([\d.]+)(.*)$/.exec(x.q.normalize('NFKC').trim());if(a&&wide(a[1],EM)<X(880)-X(600)&&wide(a[2],EM)<R-X(890)){P.t(a[1],X(880)-wide(a[1],EM),y,EM);P.t(a[2],X(888),y,EM)}else P.t(x.q,X(605),y,fit(x.q,R-X(610)))}
+ // 前に入れた日付が残っていても重ならないように、数字の場所を先に白くする。元のシールと分からないPDFは、年月日の字ごと書き直す
+ if(o.n){if(x.d)[[566,1064],[1168,1436],[1528,1812]].forEach(([a,b])=>boxes.push([X(a),Y(717),X(b),Y(855)]))}
+ else{boxes.push([L,Y(717),R,Y(855)]);const y=foot(Y(835),'日',EM);[['年',1066],['月',1436],['日',1809]].forEach(([c,a])=>P.t(c,X(a),y,EM))}
  if(x.d){const y=foot(Y(835),'日',EM),[a,b,c]=x.d.split('-').map(v=>String(+v));[[a,1062],[b,1432],[c,1805]].forEach(([t,p])=>P.t(t,X(p)-wide(t,EM),y,EM))}
  return {P,boxes,small}};
 const make=async x=>{await lib();const {PDFDocument,cmyk}=PDFLib,src=await PDFDocument.load(pdf.slice()),d=await PDFDocument.create(),[pg]=await d.copyPages(src,[x.p]);d.addPage(pg);d.setTitle(label(x));
@@ -51,20 +54,19 @@ const make=async x=>{await lib();const {PDFDocument,cmyk}=PDFLib,src=await PDFDo
  return {bytes:await d.save(),small}};
 // ── 画面 ──
 const wk=d=>'日月火水木金土'[new Date(d+'T00:00').getDay()],far=d=>Math.round((new Date(d+'T00:00')-new Date(now().slice(0,10)+'T00:00'))/864e5);
-const res=()=>{const x=cur(),e=document.getElementById('sres');if(!x||!e)return;const n=x.d?far(x.d):0;e.innerHTML=`<b>${x.d?`${esc(day(x.d))}（${wk(x.d)}）`:'賞味期限は空いたまま'}</b><b>${x.q?esc(x.q):'内容量は元のまま'}</b><span>${!x.d?'日付を入れないと、手で書く空欄のまま出ます。':n<0?'もう過ぎた日付です。確かめてください。':n===0?'今日の日付です。確かめてください。':`今日から${n}日後です。`}</span>`;e.classList.toggle('bad',!!x.d&&n<=0);
+const res=()=>{const x=cur(),e=document.getElementById('sres');if(!x||!e)return;const n=x.d?far(x.d):0;e.textContent=!x.d?'日付を入れないと、手で書く空欄のまま出ます。':n<0?'もう過ぎた日付です。確かめてください。':n===0?'今日の日付です。確かめてください。':`${wk(x.d)}曜日、今日から${n}日後です。`;e.classList.toggle('bad',!!x.d&&n<=0);
  document.getElementById('sout').innerHTML=out?`<p class="ok">できました。${out.small?`字が${out.small.toFixed(1)}ポイントまで小さくなりました。5.5ポイントより小さいと、食品の表示として小さすぎることがあります。原材料を短くできないか確かめてください。`:''}</p><button id="sshare">プリント・保存・送る</button><p>プリントするときは「実際のサイズ（100%）」で刷ってください。</p>`:''};
 const draw1=()=>{seedS();const x=cur();
  if(!ready){V0.innerHTML='<h2>シール</h2><p>読み込んでいます。</p>';return}
  const pick='<label class="add f" for="sfile" style="display:block;padding:10px;border-radius:10px;text-align:center;cursor:pointer">元のシール（PDF）を選ぶ</label><input id="sfile" type="file" accept="application/pdf,.pdf" hidden>';
  if(!pdf||!x){V0.innerHTML='<h2>シール</h2><p>最初に1回だけ、もらった「元のシール」のPDFを選んでください。このiPhoneの中だけに入ります。どこにも送られません。</p>'+pick;return}
  V0.innerHTML=`<h2>シール</h2><div id="stabs">${A.S.seals.map(s=>`<button data-si="${esc(s.id)}" aria-pressed="${s===x}">${esc(label(s))}</button>`).join('')}<button id="snew">＋ 増やす</button></div>
-<label class="big1" for="stalk">賞味期限と個数を、話すか打つ<input id="stalk" autocomplete="off" placeholder="例：1月20日、8個" value="${esc(talk)}"></label><p>欄を押して、キーボードの右下のマイクを押すと話せます。「今日から2週間、8個」でも入ります。</p>
-<div id="sres" role="status"></div>
-<div class="row" style="grid-template-columns:repeat(2,minmax(0,1fr))"><label>賞味期限<input id="sd" type="date" data-sk="d" value="${esc(x.d)}"></label><label>内容量<input id="sq" data-sk="q" value="${esc(x.q)}" placeholder="8個" autocomplete="off"></label></div>
+<div class="sin"><label>賞味期限<input id="sd" type="date" data-sk="d" value="${esc(x.d)}"></label><label>内容量<input id="sq" data-sk="q" value="${esc(x.q)}" placeholder="例：8個" autocomplete="off"></label></div><p id="sres" role="status"></p>
+<details id="stk"${voice?' open':''}><summary>話して入れる</summary><label for="stalk">欄を押して、キーボードのマイクで話すと、上の欄に入ります</label><input id="stalk" autocomplete="off" placeholder="例：1月20日、8個" value="${esc(talk)}"></details>
 <details id="smore"${more?' open':''}><summary>名前と原材料を変える</summary><label for="sn">名称</label><input id="sn" data-sk="n" value="${esc(x.n)}" placeholder="空なら元のまま" autocomplete="off"><label for="st">紙の一番上の名前（▼の横）</label><input id="st" data-sk="t" value="${esc(x.t)}" placeholder="空なら元のまま" autocomplete="off"><label for="sm">原材料名</label><textarea id="sm" data-sk="m" rows="3" placeholder="空なら元のまま">${esc(x.m)}</textarea><p>原材料を変えたら、小麦・乳・卵・落花生など、アレルギーの表示も確かめてください。</p><button class="x" id="sdel" style="min-height:44px">このお菓子のシールを消す</button></details>
 <button id="smake"${busy?' disabled':''}>${busy?'作っています':'シールを作る（25枚分）'}</button><div id="sout"></div>
 <details style="margin-top:24px"><summary>元のシールを入れ替える</summary><p>新しいPDFをもらったときだけ使います。</p>${pick}</details>`;res()};
-let more=false;window.drawSeal=()=>{if(A.view==='e')draw1()};
+let more=false,voice=false;window.drawSeal=()=>{if(A.view==='e')draw1()};
 const load=async()=>{try{const f=await db(s=>s.get('pdf'));if(f){pdf=new Uint8Array(f.b);meta=f.meta||[]}}catch{}ready=true;window.drawSeal()};
 const on=(t,f)=>V0.addEventListener(t,e=>{e.stopPropagation();f(e)});
 on('input',e=>{const x=cur(),t=e.target;if(t.id==='stalk'){talk=t.value;const h=hear(talk),n=A.S.seals.filter(s=>s.n&&nm(talk).includes(nm(s.n))).sort((a,b)=>b.n.length-a.n.length)[0];if(n&&n!==x){A.S.sc=n.id;const at=t.selectionStart;out=null;draw1();const k=document.getElementById('stalk');k.focus();k.setSelectionRange(at,at)}const y=cur();if(h.d){y.d=h.d;document.getElementById('sd').value=h.d}if(h.q){y.q=h.q;document.getElementById('sq').value=h.q}if(h.ng)say('その日付はありません。もう一度お願いします');out=null;save();res();return}
@@ -72,7 +74,7 @@ on('input',e=>{const x=cur(),t=e.target;if(t.id==='stalk'){talk=t.value;const h=
 on('change',async e=>{if(e.target.id!=='sfile')return;const f=e.target.files[0];e.target.value='';if(!f)return;say('読み込んでいます');
  try{await lib();const b=new Uint8Array(await f.arrayBuffer()),d=await PDFLib.PDFDocument.load(b.slice()),p=d.getPages();if(!p.every(q=>Math.abs(q.getWidth()-841.89)<2&&Math.abs(q.getHeight()-H)<2)){say('このPDFは、シールの紙（A4の横向き）と形が違うので使えません');return}
   let m=null;try{const j=JSON.parse(d.getSubject()||'');if(j.app==='cake-seal'&&Array.isArray(j.pages))m=j.pages}catch{}m??=p.map(()=>({}));const known=!!m[0]?.n;
-  await db(s=>s.put({b:b.buffer,meta:m},'pdf'));navigator.storage?.persist?.();pdf=b;meta=m;out=null;A.S.seals=(A.S.seals||[]).filter(s=>s.p<m.length);seedS();save();draw1();say(known?'元のシールを入れました':'入れました。このPDFには名前の情報がないので、名前と原材料は空なら元のまま出ます')}
+  await db(s=>s.put({b:b.buffer,meta:m},'pdf'));navigator.storage?.persist?.();pdf=b;meta=m;out=null;A.S.seals=(A.S.seals||[]).filter(s=>s.p<m.length);seedS();save();draw1();say(known?'元のシールを入れました':'入れました。もらった「元のシール」とは違うPDFのようです。名前と原材料は、空なら元のまま出ます')}
  catch(err){say(err.message==='load'||err.message==='font'?'電波のあるところで、もう一度お願いします':'読み込めませんでした。PDFのファイルか確かめてください')}});
 on('click',async e=>{const b=e.target.closest('button');if(!b)return;const x=cur();
  if(b.dataset.si){A.S.sc=b.dataset.si;talk='';out=null;save();draw1()}
@@ -83,6 +85,6 @@ on('click',async e=>{const b=e.target.closest('button');if(!b)return;const x=cur
   catch(err){msg=err.bad?`この字は入れられません：${err.bad.join(' ')}`:err.message==='load'||err.message==='font'||err instanceof TypeError&&!navigator.onLine?'最初の1回は、電波のあるところで作ってください':'作れませんでした。もう一度押してください'}
   busy=false;b.disabled=false;b.textContent='シールを作る（25枚分）';res();if(msg)say(msg);else if(out)document.getElementById('sshare').scrollIntoView({block:'center'})}
  else if(b.id==='sshare'){const f=out.f;if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch(err){if(err.name!=='AbortError')say('開けませんでした。もう一度押してください')}}else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}}});
-V0.addEventListener('toggle',e=>{if(e.target.id==='smore')more=e.target.open},true);
+V0.addEventListener('toggle',e=>{if(e.target.id==='smore')more=e.target.open;if(e.target.id==='stk')voice=e.target.open},true);
 window.sealBusy=()=>!!(talk||out||busy);window.hearSeal=hear;load();
 })();
