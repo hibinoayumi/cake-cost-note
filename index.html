@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>ケーキの原価ノート</title>
+<meta name="claude:search" content="ケーキ1ホールの原価を計算するスマホ向けの道具。材料ごとに、その時の買値・買った量・使う量を打ちこむと、原価・原価率・残る金額と、100gあたりの値段が出る。値段が決まっている材料は一度の登録で済み、作った日時ごとの原価と、買った日ごとの材料の値段を残せる。箱・保冷剤・袋・ろうそくの代金も1台ごとに入る。家にある材料の残りも、買った量と使った量から出す。いちご色の画面に、原価の内訳がケーキの層として描かれる。レシピ原価計算、cake cost calculator。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#c9203a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="原価ノート">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#24110f);--ink:light-dark(#3a1d17,#ffeeea);--sub:light-dark(#7b5a52,#d0aaa2);--line:light-dark(#ecd9d4,#523430);--field:light-dark(#fff4f2,#38201d);--red:light-dark(#c9203a,#a5162d);--act:light-dark(#b81831,#ff9aa8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip;padding-bottom:110px}
+.in{max-width:680px;margin:auto;padding:0 16px}
+header{background:var(--red);color:#fff;padding:16px 0 22px}
+h1{font-size:17px;margin:0 0 10px}h2{font-size:22px;margin:26px 0 4px}
+p{margin:4px 0 12px;color:var(--sub);font-size:14px}
+button,input,select{font:inherit;color:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--field);padding:6px 10px}
+button{cursor:pointer}input{width:100%}input.n{text-align:right}
+:focus-visible{outline:3px solid #ffb52e;outline-offset:1px}
+#tabs{display:flex;gap:8px;overflow-x:auto;padding:3px 0 10px}
+#tabs button{flex:none;border:1px solid #ffffff99;background:none;color:#fff}
+#tabs button[aria-pressed=true]{background:#fff;color:#a5162d;font-weight:700}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:16px;align-items:end}
+.big{font-size:clamp(38px,12vw,60px);font-weight:700;line-height:1.05}
+.top small{font-size:14px;display:block}
+#warn{background:#fff;color:#a5162d;border-radius:10px;padding:8px 12px;margin-top:14px;font-size:14px}
+#cake{position:relative;padding-top:20px}
+#cake::before{content:"";position:absolute;top:0;left:50%;width:26px;height:28px;margin-left:-13px;background:#ff5a6e;border:2px solid #fff;border-radius:45% 45% 60% 60%/35% 35% 85% 85%}
+#cake div{position:relative;font-size:13px;line-height:1.1;display:flex;align-items:center;justify-content:center;color:#3a1d17;overflow:hidden;white-space:nowrap}
+#cake div:first-child{border-radius:14px 14px 0 0}#cake div:last-child{border-radius:0 0 8px 8px}
+#cake+i{display:block;height:7px;margin:0 -6px;border-radius:9px;background:#fff}
+.sell{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;border-bottom:1px solid var(--line);padding:16px 0}
+.sell label,.sell div{font-size:14px;color:var(--sub)}.sell b{display:block;font-size:24px;line-height:44px;color:var(--ink)}
+.sell input{font-size:20px;font-weight:700;color:var(--ink)}
+.row{display:grid;gap:6px 8px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}
+.ing .row{grid-template-columns:repeat(4,minmax(0,1fr));padding:14px 0}.ing .nm{grid-column:1/3;font-weight:700}.ing .row b{text-align:right;font-size:18px}
+.per{grid-column:1/-1;font-size:14px;color:var(--sub)}
+details{border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:14px}summary{cursor:pointer;padding:11px 0;font-weight:700}ol{margin:0 0 12px;padding-left:1.5em}
+.row label{font-size:13px;color:var(--sub)}.row label input,.row label select{display:block;width:100%;font-size:16px;color:var(--ink)}
+.x{border:0;background:none;color:var(--sub);font-size:14px;padding:0}
+.add{width:100%;margin-top:12px;border:2px dashed var(--act);background:none;color:var(--act);font-weight:700}
+.tgt{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}.tgt input{width:64px}
+.two{display:flex;gap:10px;margin-top:28px}.two button{flex:1}
+nav button{padding:6px 2px}nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;justify-content:center;z-index:2}
+nav button{flex:1;max-width:320px;font-weight:700;border:0;background:none}nav button[aria-pressed=true]{background:var(--red);color:#fff}
+.row .chk{grid-column:1/-1;display:flex;gap:8px;align-items:center;min-height:44px;font-size:14px}.row .chk input{width:22px;min-height:22px;accent-color:var(--red)}
+.row .half{grid-column:1/3}
+.buy{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;border-top:1px solid var(--line);padding:10px 0}.buy b{text-align:right}.buy span{color:var(--sub);font-size:14px}.buy .x{justify-self:end}
+#vb h3{margin:24px 0 6px;font-size:18px}#form{border-bottom:1px solid var(--line);padding-bottom:16px}#form .wide{grid-column:1/3}#form .add{grid-column:1/-1;margin:4px 0 0}
+.st{border-top:1px solid var(--line);padding:14px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px}.st h3{margin:0;font-size:17px}.st b{text-align:right;font-size:22px;line-height:1.2}.st p{grid-column:1/-1;margin:0}.st .low{color:var(--act);font-weight:700}
+#total{font-size:32px;font-weight:700}.st label{font-size:14px;color:var(--sub)}.st label input{color:var(--ink)}
+.made{display:grid;grid-template-columns:minmax(0,1fr) 96px;align-items:center;margin-top:24px}
+#add{background:#ffe3a3;color:#3a1d17;padding:12px 16px;font-size:14px}#keep button,#keep label.f{display:block;width:100%;margin-top:10px}#keep label.f{border:1px solid var(--line);background:var(--field);border-radius:10px;padding:10px;text-align:center;cursor:pointer}#keep label.f:focus-within{outline:3px solid #ffb52e}#file{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+#rec{width:100%;margin-top:10px;background:var(--red);border:0;color:#fff;font-weight:700;min-height:52px}
+.log{border-bottom:1px solid var(--line);padding:16px 0}.log h3{margin:0;font-size:17px}.log .big{font-size:32px;margin:4px 0}.log p{margin:0 0 8px}
+.log table{width:100%;border-collapse:collapse}.log td{padding:6px 0;border-top:1px solid var(--line)}.log td:last-child{text-align:right;white-space:nowrap}
+.log label{display:block;padding-top:8px;color:var(--sub)}.log label input{display:block;color:var(--ink);font-size:16px}
+#toast{position:fixed;bottom:84px;left:16px;right:16px;max-width:440px;margin:auto;background:#3a1d17;color:#fff;border-radius:12px;padding:6px 6px 6px 16px;display:flex;justify-content:space-between;align-items:center;z-index:3}
+#toast button{background:#fff;color:#3a1d17}
+[hidden]{display:none!important}
+</style></head><body>
+<div id="add" hidden><b>先にホーム画面に追加してください</b><br>下の共有ボタン →「ホーム画面に追加」。ここで打った数字は、ホーム画面のアプリには移りません。</div>
+<header><div class="in"><h1>ケーキの原価ノート</h1>
+<div id="hc"><div id="tabs"></div>
+<div class="top"><div><small>1ホールの原価</small><div class="big" id="cost"></div><small id="sub"></small></div><div><div id="cake" aria-hidden="true"></div><i></i></div></div>
+<div id="warn" hidden></div></div></div></header>
+<main class="in">
+<section id="vc">
+<div class="sell"><label>売る値段（円）<input class="n" id="price" inputmode="decimal"></label><div>残るお金<b id="left"></b></div><div>原価率<b id="rate"></b></div></div>
+<div class="tgt"><label for="goal">原価率を</label><input class="n" id="goal" inputmode="decimal"><span>％にするなら <b id="sug"></b></span></div>
+<h2><label for="cname">このケーキ</label></h2><input id="cname">
+<h2>材料</h2><p>買った値段も量も、その時の数字をそのまま打ってください。最初に入っているのは見本の数字です。</p>
+<details><summary>値札をカメラで読むには（iPhone）</summary><ol><li>「値段」か「買った量」の数字を消して、空の欄を長押しする</li><li>出てきた「テキストをスキャン」を押す（カメラの絵だけのこともあります）</li><li>値札の数字にカメラを向けて、「入力」を押す</li></ol></details>
+<div id="items" class="ing"></div>
+<select class="add" id="pick" aria-label="材料を足す"></select>
+<h2>箱・保冷剤・袋・ろうそく</h2><p>1台につけた数を打ちます。つけなかったものは、空のままで大丈夫です。</p>
+<div id="packs" class="ing"></div><button class="add" id="addp">＋ ほかの包むものを足す</button>
+<div class="made"><label for="made">何台作った？</label><input class="n" id="made" inputmode="decimal"></div>
+<button id="rec">今の日時で、この原価を履歴に残す</button>
+<div class="two"><button id="dup">写して別のケーキを作る</button><button id="delc">このケーキを消す</button></div>
+</section>
+<section id="vb" hidden><h2>買った日の値段</h2><p>卵やチョコレートなど、買うたびに変わる材料を残します。ここに残すと、ケーキの画面で「何日に買った分か」を選べます。</p>
+<div class="row" id="form"><label class="wide">材料の名前<input id="bn" data-b="n" list="names" autocomplete="off" style="text-align:left"></label><label class="wide">買った日<input type="date" id="bd" data-b="d"></label><label>値段（円）<input class="n" id="bp" data-b="p" inputmode="decimal"></label><label>買った量<input class="n" id="bb" data-b="b" inputmode="decimal"></label><label>単位<select id="bu" data-b="u"></select></label><datalist id="names"></datalist><button class="add" id="addb">この買値を残す</button></div>
+<div id="buys"></div></section>
+<section id="vs" hidden><h2>家にある材料</h2><p>最後に数えた量に、買った量を足して、作ったケーキの分を引いています。実際と違っていたら「数え直す」を押してください。</p><div id="total"></div><p id="tnote"></p><div id="stock"></div></section>
+<section id="vh" hidden><h2>作った履歴</h2><p>残した時の値段のまま変わりません。あとで材料が値上がりしても大丈夫です。</p><div id="logs"></div>
+<div id="keep" hidden><h2>記録の控え</h2><p>記録は、このiPhoneの中だけにあります。アイコンを消したり機種を替えたりする前に、控えを取ってください。</p><p id="bk"></p>
+<button id="out">控えを取る（LINEやファイルに保存）</button><label class="f">控えから戻す<input type="file" id="file" accept=".txt,.json,text/plain,application/json"></label><button id="clear">見本や記録を全部消して、最初から始める</button></div></section>
+</main>
+<nav><button id="nc">ケーキ</button><button id="nb">買値</button><button id="ns">在庫</button><button id="nh">履歴</button></nav>
+<div id="toast" role="status" hidden><span></span><button id="undo">元に戻す</button></div>
+<script>{
+const $=i=>document.getElementById(i),K='cake-cost-v1',U=['g','ml','個','枚','本','パック','袋'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const num=s=>{const t=String(s??'').normalize('NFKC').replace(/[,\s円]/g,'');return /^(\d+\.?\d*|\.\d+)$/.test(t)?+t:null};
+const yen=n=>(n<0?'−':'')+Math.abs(Math.round(n)).toLocaleString('ja-JP')+'円';
+// カメラで読んだ「¥298」「298円(税込)」「1kg」などを、数字と単位に直す。数字が2つ以上あるときは決めつけず、直さない
+const scan=(t,k)=>{const s=t.normalize('NFKC').replace(/[\s,、]/g,'');
+ if(k==='p'){const m=s.match(/^(?:税込|税抜|本体価格|価格)?[¥\\]?(\d+(?:\.\d+)?)円?(?:[(]?(?:税込|税抜|税別|本体価格)[)]?)?$/);return m&&{v:m[1]}}
+ const m=s.match(/^(?:内容量:?)?(\d+(?:\.\d+)?)(kg|g|ml|cc|l|個|枚|本|パック|袋)(?:入り?)?$/i);if(!m)return null;
+ const x=m[2].toLowerCase(),big=x==='kg'||x==='l';return {v:String(big?Math.round(m[1]*1e6)/1e3:m[1]),u:x==='kg'?'g':x==='l'||x==='cc'?'ml':x}};
+const uid=()=>'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const M=[['薄力粉',300,1000,'g',80],['砂糖',250,1000,'g',100],['卵',300,10,'個',3],['バター',500,200,'g',20],['生クリーム',450,200,'ml',400],['いちご',600,1,'パック',1.5],['牛乳',250,1000,'ml',30]];
+// 箱など、ケーキにつけるもの（g=1）。使う数が空なら「つけない」として0円
+const PK=[['箱',1500,10,'個',1,/箱/],['保冷剤',750,50,'個',1,/保冷/],['袋',1000,50,'枚',1,/袋/],['ろうそく',110,10,'本',5,/ろうそく|ローソク|キャンドル/]];
+const item=(n='',p='',b='',u='g',q='',f='',r='')=>({n,p,b,u,q,f,r}); // f＝いつも同じ値段の印。同じ印の材料は、全部のケーキで値段がそろう。r＝どの買値の記録を使ったか
+const seed=()=>({cakes:[{id:'c0',n:'いちごのショートケーキ 5号',price:6500,items:[...M.map((m,i)=>item(...m,i<2?'f'+i:'')),...PK.map((m,i)=>({...item(...m.slice(0,5),'pk'+i),g:1}))]}],cur:'c0',goal:30,log:[],buys:[],counts:[],made:'1',pk:1});
+// 試作1の保存データ（材料の買値が別の一覧）を、今の形に直す
+const conv=s=>{if(Array.isArray(s?.mats)){s.cakes?.forEach(c=>c.items=c.items.map(i=>{const m=s.mats.find(x=>x.id===i.m)||{};return item(m.n,m.p,m.q,m.u,i.q)}));delete s.mats;delete s.view}if(s&&!Array.isArray(s.log))s.log=[];if(s&&!Array.isArray(s.buys))s.buys=[];if(s&&!Array.isArray(s.counts))s.counts=[];if(s)s.made??='1';if(s&&!s.pk){s.cakes?.forEach(c=>PK.forEach((m,i)=>{const o=c.items.filter(x=>m[5].test(x.n));if(o.length)o.forEach(x=>x.g=1);else c.items.push({...item(m[0],'','',m[3],'','pk'+i),g:1})}));s.pk=1}return s};
+let S,P=[],view='c',open=-1,F={n:'',d:'',p:'',b:'',u:'個'},cnt=null,cv='',old=null,timer;
+const ok=s=>s&&Array.isArray(s.cakes)&&s.cakes.length;
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch{}};
+const cake=()=>S.cakes.find(c=>c.id===S.cur)||S.cakes[0];
+const cost=it=>{if(it.g&&!String(it.q??'').trim())return 0;const b=num(it.b),p=num(it.p),q=num(it.q);return b>0&&p!==null&&q!==null?p/b*q:null};
+const same=it=>{if(it.f)S.cakes.forEach(c=>c.items.forEach(i=>{if(i.f===it.f)Object.assign(i,{n:it.n,p:it.p,b:it.b,u:it.u})}))};
+const now=()=>{const d=new Date,z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`};
+const when=t=>{const m=/^(\d+)-(\d+)-(\d+)T(\d+):(\d+)/.exec(t);if(!m)return '日時なし';const w='日月火水木金土'[new Date(+m[1],m[2]-1,+m[3]).getDay()];return `${m[1]}年${+m[2]}月${+m[3]}日（${w}） ${+m[4]}:${m[5]}`};
+const nm=n=>String(n??'').normalize('NFKC').trim();
+const stamp=()=>now()+':'+String(new Date().getSeconds()).padStart(2,'0')+'.'+String(new Date().getMilliseconds()).padStart(3,'0');
+const at=(x,w)=>x.at?.startsWith(w)?x.at:w.length===10?w+'T12:00':w; // 並べる時刻。日時をあとで直したら、直した日時を使う
+const qty=(n,u)=>n.toLocaleString('ja-JP',{maximumFractionDigits:1})+u;
+const day=d=>{const m=/^(\d+)-(\d+)-(\d+)/.exec(d);return m?`${m[1]}年${+m[2]}月${+m[3]}日`:'日付なし'};
+const buysOf=n=>nm(n)?S.buys.filter(x=>nm(x.n)===nm(n)).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:S.buys.indexOf(b)-S.buys.indexOf(a)):[];
+const per=(p,b,u)=>{const k=u==='g'||u==='ml'?100:1,v=cost({p,b,q:k});return v===null?'':`${k}${u}あたり ${v.toLocaleString('ja-JP',{maximumFractionDigits:1})}円`};
+// 残り＝最後に数えた量＋そのあと買った量−そのあと使った量。数えていなければ、最初に買った日から数える。単位が違う記録は足さずに知らせる
+const stock=n=>{const k=nm(n),B=buysOf(n),C=S.counts.filter(x=>nm(x.n)===k).sort((a,b)=>a.at<b.at?1:-1);
+ const its=S.cakes.flatMap(x=>x.items).filter(i=>nm(i.n)===k),src=its.find(i=>i.f)||B[0]||its[0]||C[0],u=its[0]?.u||C[0]?.u||B[0]?.u||'g',c=C.find(x=>x.u===u),from=c?c.at:B.length?B[B.length-1].d+'T00:00':null;
+ let rest=c?c.q:0,bad=0;if(from)for(const x of B)if(at(x,x.d)>from){if(x.u===u)rest+=num(x.b)||0;else bad++}
+ if(from)for(const l of S.log)if(at(l,l.t)>from)for(const i of l.items)if(nm(i.n)===k){if(i.u===u)rest-=(num(i.q)||0)*(l.k||1);else bad++}
+ rest=Math.round(rest*1e6)/1e6;
+ const v=src&&src.u===u&&rest>0?cost({p:src.p,b:src.b,q:rest}):null;
+ return {n,k,u,c,src,bad,known:!!from,rest,v,need:Math.max(0,...its.filter(i=>i.u===u).map(i=>num(i.q)||0))}};
+const past=()=>{const m=new Map();S.cakes.forEach(c=>c.items.forEach(i=>{const k=nm(i.n);if(k&&(i.f||!m.get(k)?.f))m.set(k,i)}));
+ S.buys.forEach(x=>{const k=nm(x.n),o=m.get(k);if(!o?.f&&buysOf(x.n)[0]===x)m.set(k,item(x.n,x.p,x.b,x.u,'','',x.id))});
+ cake().items.forEach(i=>m.delete(nm(i.n)));return [...m.values()]};
+const col=['#ffffff','#ffc2ca','#ffe3a3','#f7b98a','#e9d3c4'];
+function calc(){
+ const c=cake(),r=c.items.map(it=>({n:it.n||'名前なし',v:cost(it),g:it.g})),t=r.reduce((a,x)=>a+(x.v||0),0),p=num(c.price),g=num(S.goal);
+ const pk=r.reduce((a,x)=>a+(x.g&&x.v||0),0);$('cost').textContent=yen(t);$('sub').innerHTML=`材料 ${yen(t-pk)}<br>箱など ${yen(pk)}`;
+ r.forEach((x,i)=>{const e=$('v'+i);if(e)e.textContent=x.v===null?'—':x.g&&!String(c.items[i].q??'').trim()?'なし':yen(x.v)});
+ c.items.forEach((it,i)=>{const e=$('per'+i);if(e)e.textContent=per(it.p,it.b,it.u)});
+ const miss=r.filter(x=>x.v===null).map(x=>x.n);
+ $('warn').hidden=!miss.length;$('warn').textContent='数字が足りないので、原価に入っていません：'+miss.join('、');
+ $('left').textContent=p===null?'—':yen(p-t);$('rate').textContent=p>0?(t/p*100).toFixed(1)+'％':'—';
+ $('sug').textContent=g>0&&t>0?(Math.ceil(t/g*10-1e-9)*10).toLocaleString('ja-JP')+'円':'—';
+ const s=[...r.filter(x=>!x.g),{n:'箱など',v:pk}].filter(x=>x.v>0).sort((a,b)=>b.v-a.v),l=s.slice(0,4),o=s.slice(4).reduce((a,x)=>a+x.v,0);if(o)l.push({n:'ほか',v:o});
+ $('cake').innerHTML=(l.length?l:[{n:'',v:1}]).map((x,i)=>{const h=Math.max(6,(x.v/(t||1))*150);return `<div style="height:${h}px;background:${col[i]}">${h>=17?esc(x.n):''}</div>`}).join('');
+ save()}
+const when2=i=>{const e=$('r'+i),it=cake().items[i];if(!e)return;const l=buysOf(it.n);
+ e.innerHTML=`<option value="">選んでいない（上に打った値段）</option>`+l.map(x=>`<option value="${esc(x.id)}"${x.id===it.r?' selected':''}>${esc(day(x.d))}　${esc(x.p)}円／${esc(x.b)}${esc(x.u)}</option>`).join('')+(it.r&&l.some(x=>x.id===it.r)?'':'<option value="+">＋ 上の値段を、今日買った分として残す</option>')};
+const drawStock=()=>{const all=[...new Map([...S.cakes.flatMap(c=>c.items),...S.buys,...S.counts].filter(x=>nm(x.n)).map(x=>[nm(x.n),x.n])).values()].map(stock);
+ const no=all.filter(x=>!x.known||x.v===null&&x.rest!==0).length;
+ $('total').textContent='合計 約'+yen(all.reduce((a,x)=>a+(x.known&&x.v||0),0))+'分';$('tnote').textContent=no?`量か値段が分からない材料が${no}つあり、合計に入っていません。`:'いちばん新しい値段で計算しています。';
+ $('stock').innerHTML=all.map(x=>{const low=!x.known?'':x.rest<0?'買った記録より多く使っています。数え直してください':x.need&&x.rest<x.need?'ケーキ1台分に足りません':x.need&&x.rest<x.need*2?'そろそろ買い足し':'';
+  return `<div class="st"><h3>${esc(x.n)}</h3><b>${x.known?(x.rest<0?'—':esc(qty(x.rest,x.u))):'まだ不明'}</b>${low?`<p class="low">${low}</p>`:''}<p>${x.c?`${esc(when(x.c.at))}に数えた：${esc(qty(x.c.q,x.c.u))}`:x.known?'まだ数えていません（買った記録から計算）':'まず今ある量を数えて入れてください'}${x.bad?`。単位が違う記録が${x.bad}件あり、計算に入っていません`:''}</p>${cnt===x.k?`<label>今ある量（${esc(x.u)}）<input class="n" id="cv" inputmode="decimal" value="${esc(cv)}"></label><button data-cs="${esc(x.n)}" style="align-self:end">この量にする</button>`:`<button data-co="${esc(x.k)}">数え直す</button><button data-bo="${esc(x.n)}">${x.src?.f?`＋ 買った（${esc(x.src.b)}${esc(x.src.u)}）`:'＋ 買った'}</button>`}</div>`}).join('')||'<p>まだ材料がありません。</p>'};
+function draw(){
+ const c=cake();S.cur=c.id;
+ $('tabs').innerHTML=S.cakes.map(x=>`<button data-c="${esc(x.id)}" aria-pressed="${x===c}">${esc(x.n||'名前なし')}</button>`).join('')+'<button data-new>＋ 新しいケーキ</button>';
+ $('price').value=c.price??'';$('goal').value=S.goal??'';$('cname').value=c.n;
+ const R=c.items.map((it,i)=>{const f=(k,l)=>`<label>${l}<input class="n" id="${k}${i}" data-i="${i}" data-k="${k}" inputmode="decimal" value="${esc(it[k])}"></label>`;
+  const top=(tag)=>`${tag}<b id="v${i}"></b><button class="x" data-di="${i}" aria-label="${esc(it.n)}を外す">外す</button>`;
+  if(it.f&&open!==i)return `<div class="row">${top(`<strong class="half">${esc(it.n||'名前なし')}</strong>`)}<span class="per half">いつもの値段<br><span id="per${i}"></span></span><button data-op="${i}" aria-label="${esc(it.n)}の値段を直す">直す</button>${f('q',(it.g?'数（':'使う量（')+esc(it.u)+'）')}</div>`;
+  return `<div class="row">${top(`<input class="nm" id="n${i}" data-i="${i}" data-k="n" aria-label="材料の名前" placeholder="材料の名前" value="${esc(it.n)}">`)}${f('p','値段（円）')}${f('b','買った量')}<label>単位<select id="u${i}" data-i="${i}" data-k="u">${U.map(u=>`<option${u===it.u?' selected':''}>${u}</option>`).join('')}</select></label>${f('q','使う量')}<span class="per" id="per${i}"></span>${it.f?'':`<label class="per">いつ買った分？<select id="r${i}" data-r="${i}"></select></label>`}<label class="chk"><input type="checkbox" id="f${i}" data-f="${i}"${it.f?' checked':''}>いつも同じ値段（ほかのケーキでも使う）</label>${it.f?`<button class="per" data-op="-1">値段を直し終わった</button>`:''}</div>`});
+ $('items').innerHTML=R.filter((_,i)=>!c.items[i].g).join('');$('packs').innerHTML=R.filter((_,i)=>c.items[i].g).join('');
+ c.items.forEach((_,i)=>when2(i));
+ P=past();$('pick').innerHTML='<option value="">＋ 材料を足す</option><option value="*">新しい材料</option>'+P.map((m,i)=>`<option value="${i}">${esc(m.n)}（${m.f?'いつもの':'前回の'}値段で）</option>`).join('');
+ const v=view==='h';const w=view==='b';$('vc').hidden=$('hc').hidden=view!=='c';$('vb').hidden=!w;$('vs').hidden=view!=='s';$('ns').setAttribute('aria-pressed',view==='s');$('nb').setAttribute('aria-pressed',w);$('vh').hidden=!v;$('nc').setAttribute('aria-pressed',view==='c');$('nh').setAttribute('aria-pressed',v);
+ $('bu').innerHTML=U.map(u=>`<option>${u}</option>`).join('');for(const k of ['n','p','b','u'])$('b'+k).value=F[k];$('bd').value=F.d||now().slice(0,10);
+ const names=[...new Map([...S.buys,...S.cakes.flatMap(c=>c.items.filter(i=>!i.f))].filter(x=>nm(x.n)).map(x=>[nm(x.n),x.n])).values()];
+ $('names').innerHTML=names.map(n=>`<option value="${esc(n)}">`).join('');
+ $('buys').innerHTML=S.buys.length?names.map(n=>{const l=buysOf(n);return l.length?`<h3>${esc(n)}</h3>`+l.map(x=>`<div class="buy"><div>${esc(day(x.d))}</div><b>${yen(num(x.p)||0)}</b><span>${esc(x.b)}${esc(x.u)}・${esc(per(x.p,x.b,x.u))}</span><button class="x" data-db="${esc(x.id)}" aria-label="${esc(day(x.d))}の${esc(n)}を消す">消す</button></div>`).join(''):''}).join(''):'<p>まだありません。上に打って残してください。</p>';
+ $('bk').textContent=S.bk?`最後に控えを取った日：${day(S.bk)}`:'まだ控えを取っていません。';drawStock();$('made').value=S.made;
+ $('logs').innerHTML=S.log.length?[...S.log].sort((a,b)=>a.t<b.t?1:-1).map(l=>`<div class="log"><h3>${esc(l.n||'名前なし')}</h3><p>${esc(when(l.t))}${(l.k||1)!==1?`・${l.k}台（合わせて ${yen(l.c*l.k)}）`:''}</p><div class="big">${yen(l.c)}</div><p>${num(l.price)>0?`${yen(num(l.price))}で売って、残るお金 ${yen(num(l.price)-l.c)}・原価率 ${(l.c/num(l.price)*100).toFixed(1)}％`:'売る値段は入っていません'}</p><details><summary>材料と、その時の値段（1台分）</summary><table>${l.items.map(i=>`<tr><td>${esc(i.n||'名前なし')}${i.d?`（${esc(day(i.d))}に買った分）`:''}<br>${esc(i.b)}${esc(i.u)} ${esc(i.p)}円 のうち ${esc(i.q)}${esc(i.u)}</td><td>${yen(cost(i)||0)}</td></tr>`).join('')}</table><label>作った日時を直す<input type="datetime-local" id="t-${esc(l.id)}" data-t="${esc(l.id)}" value="${esc(l.t)}"></label><button class="x" data-dl="${esc(l.id)}">この履歴を消す</button></details></div>`).join(''):'<p>まだありません。ケーキの画面の下にある赤いボタンを押すと、ここに残ります。</p>';
+ calc()}
+const fresh=()=>({id:uid(),n:'新しいケーキ',price:'',items:JSON.parse(JSON.stringify(cake().items.filter(i=>i.g)))}); // 箱などは、今のケーキと同じものを最初から入れる
+const say=(msg,u)=>{$('toast').firstElementChild.textContent=msg;$('undo').hidden=!u;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,8000)};
+const drop=(msg,f)=>{old=JSON.stringify(S);f();open=-1;draw();say(msg,true)};
+const go=()=>{open=-1;cnt=null;draw();scrollTo(0,0)};
+const edited=()=>{$('toast').hidden=true};
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
+ if(t.id==='cv'){cv=t.value;return}
+ if(t.id==='made')S.made=t.value;else if(t.id==='price')cake().price=t.value;else if(t.id==='goal')S.goal=t.value;
+ else if(t.id==='cname'){cake().n=t.value;const b=document.querySelector('#tabs [aria-pressed=true]');if(b)b.textContent=t.value||'名前なし'}
+ else if(d.i){const it=cake().items[+d.i],x=(d.k==='p'||d.k==='b')&&!e.isComposing&&num(t.value)===null&&scan(t.value,d.k);
+  if(x){t.value=x.v;if(x.u){it.u=x.u;$('u'+d.i).value=x.u}}it[d.k]=t.value;if(d.k!=='q')it.r='';same(it);if(d.k!=='q')when2(+d.i)}
+ else if(d.b){const x=(d.b==='p'||d.b==='b')&&!e.isComposing&&num(t.value)===null&&scan(t.value,d.b);if(x){t.value=x.v;if(x.u)F.u=$('bu').value=x.u}F[d.b]=t.value;return}else return;edited();calc()});
+const backup=async()=>{const d=now().slice(0,10),mark=()=>{S.bk=d;draw()},f=new File([JSON.stringify({...S,bk:d})],`ケーキの原価ノート_控え_${d}.txt`,{type:'text/plain'});
+ if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});mark()}catch(e){say(e.name==='AbortError'?'控えは取っていません':'控えを取れませんでした。もう一度押してください')}return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3);mark()};
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let s=null;try{s=conv(JSON.parse(await f.text()))}catch{}
+ if(!ok(s)||!s.cakes.every(c=>Array.isArray(c.items))){say('このファイルは、このアプリの控えではないようです');return}drop('控えから戻しました',()=>{S=s;view='c'})};
+document.addEventListener('change',e=>{const d=e.target.dataset;
+ if(d.r){edited();const it=cake().items[+d.r],v=e.target.value;
+  if(v==='+'){if(!nm(it.n)||cost({...it,q:1})===null){draw();say('名前・値段・買った量を打ってから残してください');return}const x={id:uid(),at:stamp(),d:now().slice(0,10),n:it.n,p:it.p,b:it.b,u:it.u};S.buys.push(x);it.r=x.id;draw();say(`残しました：${day(x.d)}の${it.n}`)}
+  else{const x=S.buys.find(y=>y.id===v);it.r=x?x.id:'';if(x)Object.assign(it,{p:x.p,b:x.b,u:x.u});draw()}}
+ else if(d.f){edited();const it=cake().items[+d.f];if(e.target.checked){let o;S.cakes.forEach(c=>c.items.forEach(i=>{if(i.f&&i.n&&i.n===it.n)o=i.f}));it.f=o||uid();it.r='';same(it);open=-1}else{it.f='';open=-1}draw()}
+ else if(d.t&&e.target.value){const l=S.log.find(x=>x.id===d.t);if(l){l.t=e.target.value;draw()}}});
+$('pick').onchange=e=>{const v=e.target.value;if(!v)return;edited();
+ const m=P[+v];cake().items.push(v==='*'?item():{...item(m.n,m.p,m.b,m.u,'',m.f,m.r),...(m.g?{g:1}:{})});draw();$((v==='*'?'n':'q')+(cake().items.length-1)).focus()};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.op){open=+d.op;draw();if(open>=0)$('p'+open).focus()}
+ else if(d.dl)drop('履歴を消しました（使った分は在庫に戻しました）',()=>S.log=S.log.filter(l=>l.id!==d.dl));
+ else if(b.id==='nc'||b.id==='nh'||b.id==='nb'||b.id==='ns'){view=b.id[1];go()}
+ else if(d.db)drop('買値の記録を消しました（在庫からも引きました）',()=>S.buys=S.buys.filter(x=>x.id!==d.db));
+ else if(d.co){cnt=d.co;cv='';draw();$('cv').focus()}
+ else if(d.cs){const x=stock(d.cs),q=num(cv);if(q===null)say('今ある量を、数字で打ってください');else{cnt=null;drop(`数え直しました：${x.n} ${qty(q,x.u)}`,()=>S.counts.push({id:uid(),n:x.n,u:x.u,q,at:stamp()}))}}
+ else if(d.bo){const x=stock(d.bo).src;if(x?.f&&cost({...x,q:1})!==null)drop(`買った分を足しました：${x.n} ${x.b}${x.u}`,()=>S.buys.push({id:uid(),at:stamp(),d:now().slice(0,10),n:x.n,p:x.p,b:x.b,u:x.u}));
+  else{F={n:d.bo,d:'',p:x?.p??'',b:x?.b??'',u:x?.u||'個'};view='b';go();say('値段と量を確かめて「この買値を残す」を押してください')}}
+ else if(b.id==='out')backup();
+ else if(b.id==='clear')drop('全部消しました',()=>{const u=PK.map((m,i)=>({...item(m[0],'','',m[3],'','pk'+i),g:1}));S={cakes:[{id:uid(),n:'新しいケーキ',price:'',items:u}],cur:'',goal:30,log:[],buys:[],counts:[],made:'1',pk:1};view='c'});
+ else if(b.id==='addp'){edited();const n=cake().items.push({...item('','','','個','1',uid()),g:1})-1;open=n;draw();$('n'+n).focus()}
+ else if(b.id==='addb'){edited();if(!nm(F.n)||cost({p:F.p,b:F.b,q:1})===null)say('材料の名前・値段・買った量を打ってください');else{const x={...F,id:uid(),at:stamp(),d:F.d||now().slice(0,10)};S.buys.push(x);F={n:'',d:'',p:'',b:'',u:F.u};draw();say(`残しました：${day(x.d)}の${x.n}`)}}
+ else if(b.id==='rec'){const c=cake(),v=c.items.map(cost),k=num(S.made);edited();if(!(k>0))say('何台作ったかを、数字で打ってください');else if(!v.length||v.includes(null))say('まだ残していません。数字が足りない材料があります');else{const n=now();S.made='1';S.log.push({id:uid(),t:n,at:stamp(),k,n:c.n,price:c.price,c:v.reduce((a,x)=>a+x,0),items:c.items.filter(i=>!i.g||String(i.q??'').trim()).map(i=>({...i,d:S.buys.find(x=>x.id===i.r)?.d||''}))});draw();say(`残しました：${when(n)}`)}}
+ else if(d.c){S.cur=d.c;go()}
+ else if('new'in d){edited();const c=fresh();S.cakes.push(c);S.cur=c.id;go();$('cname').select()}
+ else if(d.di)drop('材料を外しました',()=>cake().items.splice(+d.di,1));
+ else if(b.id==='dup'){edited();const c=JSON.parse(JSON.stringify(cake()));c.id=uid();c.n+='（写し）';S.cakes.push(c);S.cur=c.id;go()}
+ else if(b.id==='delc')drop('ケーキを消しました',()=>{const f=fresh();S.cakes=S.cakes.filter(c=>c!==cake());if(!S.cakes.length)S.cakes.push(f);S.cur=S.cakes[0].id});
+ else if(b.id==='undo'&&old){S=JSON.parse(old);old=null;$('toast').hidden=true;draw()}});
+const start=d=>{view=['h','b','s'].includes(d?.view)?d.view:'c';if(d?.F)F=d.F;cnt=d?.cnt??null;cv=d?.cv??'';let s=conv(d?.S);if(!ok(s))try{s=conv(JSON.parse(localStorage.getItem(K)))}catch{}S=ok(s)?s:seed();draw()};
+if(!window.claude&&location.protocol==='https:'){$('keep').hidden=false;navigator.serviceWorker?.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{});
+ $('add').hidden=!/iPhone|iPad/.test(navigator.userAgent)||navigator.standalone===true}
+const h=window.claude?.hot;h?.snapshot?.(()=>({S,view,F,cnt,cv}));h?.ready?h.ready(start):start(h?.data);
+}</script></body></html>
