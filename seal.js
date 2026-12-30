@@ -45,11 +45,18 @@ const layout=x=>{const o=org(x),P=pen(),boxes=[],L=X(566),R=X(2230);let small=nu
  if(x.d)[[566,1064],[1168,1436],[1528,1812]].forEach(([a,b])=>boxes.push([X(a),Y(717),X(b),Y(855)]));
  if(x.d){const y=foot(Y(835),'日',EM),[a,b,c]=x.d.split('-').map(v=>String(+v));[[a,1062],[b,1432],[c,1805]].forEach(([t,p])=>P.t(t,X(p)-wide(t,EM),y,EM))}
  return {P,boxes,small}};
-const make=async x=>{await lib();const {PDFDocument,cmyk}=PDFLib,src=await PDFDocument.load(pdf.slice()),d=await PDFDocument.create(),[pg]=await d.copyPages(src,[x.p]);d.addPage(pg);d.setTitle(label(x));
+const make=async x0=>{const x={...x0,m:x0.m.replace(/[、\s]+$/,'')}; // 打ちかけの最後の「、」は出さない
+ await lib();const {PDFDocument,cmyk}=PDFLib,src=await PDFDocument.load(pdf.slice()),d=await PDFDocument.create(),[pg]=await d.copyPages(src,[x.p]);d.addPage(pg);d.setTitle(label(x));
  const {P,boxes,small}=layout(x),ink=cmyk(0,0,0,1),paint=(g,dx,dy)=>{for(const [w,p] of g)pg.drawSvgPath(p,{x:dx,y:H-dy,color:ink,borderColor:ink,borderWidth:+w})},box=([a,b,c,e],dx,dy)=>pg.drawRectangle({x:a+dx,y:H-e-dy,width:c-a,height:e-b,color:cmyk(0,0,0,0)});
  for(let r=0;r<5;r++)for(let q=0;q<5;q++){boxes.forEach(b=>box(b,q*50*MM,r*35*MM));paint(P.g,q*50*MM,r*35*MM)}
  if(x.t&&x.t!==org(x).n){box([87.2,24,800,54],0,0);const T=pen(),em=Math.min(20.1,20.1*690/wide(x.t,20.1));T.t(x.t,88.4,45,em);paint(T.g,0,0)}
  return {bytes:await d.save(),small}};
+// ── ▼で選ぶ中身 ──
+const G='薄力粉、強力粉、バター、グラニュー糖、きび砂糖、黒糖、粉糖、卵、卵黄、牛乳、生クリーム、チョコレート、ココアパウダー、アーモンドパウダー、米油、塩、コーンスターチ、ベーキングパウダー'.split('、');
+const mats=t=>String(t||'').split(/[、\n]+/).map(v=>v.trim()).filter(Boolean),opt=(t,l)=>`<option value="">${t}</option>`+l.map(([v,n])=>`<option value="${esc(v)}">${esc(n??v)}</option>`).join('');
+const matList=x=>{const has=new Set(mats(x.m));return [...new Set([...A.S.seals.flatMap(s=>mats(s.m)),...A.S.cakes.flatMap(c=>c.items.filter(i=>!i.g).map(i=>nm(i.n))),...G])].filter(v=>v&&!has.has(v)).map(v=>[v])};
+const TERM=[['3日後','3日後'],['5日後','5日後'],['1週間後','1週間後'],['10日後','10日後'],['2週間後','2週間後'],['3週間後','3週間後'],['1か月後','1か月後'],['2か月後','2か月後'],['3か月後','3か月後']];
+const cnts=()=>[...new Set([...A.S.seals.map(s=>s.q).filter(Boolean),...[1,2,3,4,5,6,7,8,9,10,12,15,20].map(n=>n+'個')])].sort((a,b)=>parseFloat(a)-parseFloat(b)).map(v=>[v]);
 // ── 画面 ──
 const wk=d=>'日月火水木金土'[new Date(d+'T00:00').getDay()],far=d=>Math.round((new Date(d+'T00:00')-new Date(now().slice(0,10)+'T00:00'))/864e5);
 const res=()=>{const x=cur(),e=document.getElementById('sres');if(!x||!e)return;const n=x.d?far(x.d):0;e.textContent=!x.d?'日付を入れないと、手で書く空欄のまま出ます。':n<0?'もう過ぎた日付です。確かめてください。':n===0?'今日の日付です。確かめてください。':`${wk(x.d)}曜日、今日から${n}日後です。`;e.classList.toggle('bad',!!x.d&&n<=0);
@@ -59,26 +66,34 @@ const draw1=()=>{seedS();const x=cur();
  const pick='<label class="add f" for="sfile" style="display:block;padding:10px;border-radius:10px;text-align:center;cursor:pointer">元のシール（PDF）を選ぶ</label><input id="sfile" type="file" accept="application/pdf,.pdf" hidden>';
  if(!pdf||!x){V0.innerHTML='<h2>シール</h2>'+(wrong?'<p class="ok"><b>前に選んだPDFは、枠の位置が違うので、字がずれて重なっていました。</b>もらった「元のシール.pdf」を選び直してください。打った名前や原材料は残っています。</p>':'')+'<p>最初に1回だけ、もらった「元のシール.pdf」を選んでください。ほかのシールのPDFは使えません。新しいお菓子は、そのあと「＋ 増やす」で打てます。このiPhoneの中だけに入ります。どこにも送られません。</p>'+pick;return}
  V0.innerHTML=`<h2>シール</h2><div id="stabs">${A.S.seals.map(s=>`<button data-si="${esc(s.id)}" aria-pressed="${s===x}">${esc(label(s))}</button>`).join('')}<button id="snew">＋ 増やす</button></div>
-<div class="sin"><label>賞味期限<input id="sd" type="date" data-sk="d" value="${esc(x.d)}"></label><label>内容量<input id="sq" data-sk="q" value="${esc(x.q)}" placeholder="例：8個" autocomplete="off"></label></div><p id="sres" role="status"></p>
+<div class="sin"><label>賞味期限<input id="sd" type="date" data-sk="d" value="${esc(x.d)}"></label><label>内容量<input id="sq" data-sk="q" value="${esc(x.q)}" placeholder="例：8個" autocomplete="off"></label><select id="pd" class="sp" aria-label="賞味期限を選ぶ">${opt('▼ 今日から選ぶ',TERM)}</select><select id="pq" class="sp" aria-label="内容量を選ぶ">${opt('▼ 選ぶ',cnts())}</select></div><p id="sres" role="status"></p>
 <details id="stk"${voice?' open':''}><summary>話して入れる</summary><label for="stalk">欄を押して、キーボードのマイクで話すと、上の欄に入ります</label><input id="stalk" autocomplete="off" placeholder="例：1月20日、8個" value="${esc(talk)}"></details>
-<details id="smore"${more?' open':''}><summary>名前と原材料を変える</summary><label for="sn">名称</label><input id="sn" data-sk="n" value="${esc(x.n)}" placeholder="空なら元のまま" autocomplete="off"><label for="st">紙の一番上の名前（▼の横）</label><input id="st" data-sk="t" value="${esc(x.t)}" placeholder="空なら元のまま" autocomplete="off"><label for="sm">原材料名</label><textarea id="sm" data-sk="m" rows="3" placeholder="空なら元のまま">${esc(x.m)}</textarea><p>原材料を変えたら、小麦・乳・卵・落花生など、アレルギーの表示も確かめてください。</p><button class="x" id="sdel" style="min-height:44px">このお菓子のシールを消す</button></details>
+<details id="smore"${more?' open':''}><summary>名前と原材料を変える</summary><label for="sn">名称</label><input id="sn" data-sk="n" value="${esc(x.n)}" placeholder="空なら元のまま" autocomplete="off"><label for="st">紙の一番上の名前（▼の横）</label><input id="st" data-sk="t" value="${esc(x.t)}" placeholder="空なら元のまま" autocomplete="off"><label for="sm">原材料名</label><textarea id="sm" data-sk="m" rows="3" placeholder="空なら元のまま">${esc(x.m)}</textarea><select id="pm" class="sp" aria-label="原材料を選んで足す">${opt('▼ 原材料を選んで足す',matList(x))}</select><button id="mback" style="width:100%;margin-top:8px">− 最後の1つを消す</button><p>原材料を変えたら、小麦・乳・卵・落花生など、アレルギーの表示も確かめてください。</p><button class="x" id="sdel" style="min-height:44px">このお菓子のシールを消す</button></details>
 <button id="smake"${busy?' disabled':''}>${busy?'作っています':'シールを作る（25枚分）'}</button><div id="sout"></div>
-<details style="margin-top:24px"><summary>元のシールを入れ替える</summary><p>新しいPDFをもらったときだけ使います。</p>${pick}</details>`;res()};
+<details style="margin-top:24px"><summary>元のシールを入れ替える</summary><p>新しいPDFをもらったときだけ使います。</p>${pick}</details>`;const t=document.getElementById('stabs'),o=t.querySelector('[aria-pressed=true]');if(o)t.scrollLeft=o.offsetLeft-t.offsetLeft-20;res()};
 let more=false,voice=false;window.drawSeal=()=>{if(A.view==='e')draw1()};
 const load=async()=>{try{const f=await db(s=>s.get('pdf'));if(f?.meta?.[0]?.n){pdf=new Uint8Array(f.b);meta=f.meta}else wrong=!!f}catch{}ready=true;window.drawSeal()};
 const on=(t,f)=>V0.addEventListener(t,e=>{e.stopPropagation();f(e)});
 on('input',e=>{const x=cur(),t=e.target;if(t.id==='stalk'){talk=t.value;const h=hear(talk),n=A.S.seals.filter(s=>s.n&&nm(talk).includes(nm(s.n))).sort((a,b)=>b.n.length-a.n.length)[0];if(n&&n!==x){A.S.sc=n.id;const at=t.selectionStart;out=null;draw1();const k=document.getElementById('stalk');k.focus();k.setSelectionRange(at,at)}const y=cur();if(h.d){y.d=h.d;document.getElementById('sd').value=h.d}if(h.q){y.q=h.q;document.getElementById('sq').value=h.q}if(h.ng)say('その日付はありません。もう一度お願いします');out=null;save();res();return}
  const k=t.dataset.sk;if(!k)return;if(k==='n'&&x.t===x.n){x.t=t.value;document.getElementById('st').value=t.value}x[k]=t.value;out=null;save();if(k==='n'){const b=V0.querySelector('#stabs [aria-pressed=true]');if(b)b.textContent=label(x)}res()});
-on('change',async e=>{if(e.target.id!=='sfile')return;const f=e.target.files[0];e.target.value='';if(!f)return;say('読み込んでいます');
+const setK=(k,id,v)=>{const x=cur();x[k]=v;document.getElementById(id).value=v;out=null;save();res()};
+const setM=v=>{setK('m','sm',v);document.getElementById('pm').innerHTML=opt('▼ 原材料を選んで足す',matList(cur()))};
+on('change',async e=>{const t=e.target,v=t.value;
+ if(t.id==='pd'||t.id==='pq'||t.id==='pm'){t.value='';if(!v)return;if(t.id==='pd')setK('d','sd',hear(v).d);else if(t.id==='pq')setK('q','sq',v);else{const m=cur().m.replace(/[、\s]+$/,'');setM(m?m+'、'+v:v)}return}
+ if(t.id==='sm'){setM(v);return}
+ if(t.id!=='sfile')return;const f=e.target.files[0];e.target.value='';if(!f)return;say('読み込んでいます');
  try{await lib();const b=new Uint8Array(await f.arrayBuffer()),d=await PDFLib.PDFDocument.load(b.slice()),p=d.getPages();if(!p.every(q=>Math.abs(q.getWidth()-841.89)<2&&Math.abs(q.getHeight()-H)<2)){say('このPDFは形が違うので使えません。もらった「元のシール.pdf」を選んでください');return}
   let m=null;try{const j=JSON.parse(d.getSubject()||'');if(j.app==='cake-seal'&&Array.isArray(j.pages)&&j.pages[0]?.n&&j.pages.length===p.length)m=j.pages}catch{}if(!m){say('このPDFは枠の位置が違うので使えません。もらった「元のシール.pdf」を選んでください');return}
   await db(s=>s.put({b:b.buffer,meta:m},'pdf'));navigator.storage?.persist?.();pdf=b;meta=m;out=null;seedS();save();draw1();say('元のシールを入れました')}
  catch(err){say(err.message==='load'||err.message==='font'?'電波のあるところで、もう一度お願いします':'読み込めませんでした。PDFのファイルか確かめてください')}});
 on('click',async e=>{const b=e.target.closest('button');if(!b)return;const x=cur();
  if(b.dataset.si){A.S.sc=b.dataset.si;talk='';out=null;save();draw1()}
- else if(b.id==='snew')drop('新しいお菓子を足しました。名前と原材料を入れてください',()=>{const y={id:uid(),p:x.p,n:'新しいお菓子',m:x.m,t:'新しいお菓子',q:'',d:''};A.S.seals.push(y);A.S.sc=y.id;talk='';out=null;more=true});
+ else if(b.id==='snew')drop('新しいお菓子を足しました。名前と原材料を入れてください',()=>{const y={id:uid(),p:x.p,n:'新しいお菓子',m:'',t:'新しいお菓子',q:'',d:''};A.S.seals.push(y);A.S.sc=y.id;talk='';out=null;more=true});
  else if(b.id==='sdel'){if(A.S.seals.length<2)return say('最後の1つは消せません');drop(`「${label(x)}」のシールを消しました`,()=>{A.S.seals=A.S.seals.filter(s=>s!==x);A.S.sc=A.S.seals[0].id;talk='';out=null})}
- else if(b.id==='smake'){if(busy)return;if(x.n&&x.n==='新しいお菓子')return say('名前と原材料を入れてください');busy=true;b.disabled=true;b.textContent='作っています';const key=JSON.stringify(x);let msg='';
+ else if(b.id==='mback')setM(x.m.replace(/[、\s]+$/,'').replace(/(^|[、\n]+)[^、\n]*$/,''));
+ else if(b.id==='smake'){if(busy)return;if(x.n&&x.n==='新しいお菓子')return say('名前と原材料を入れてください');
+  if(x.n!==org(x).n&&!mats(x.m).length){more=true;document.getElementById('smore').open=true;document.getElementById('sm').scrollIntoView({block:'center'});return say('原材料名が空です。▼から選ぶか、打ってください')}
+  busy=true;b.disabled=true;b.textContent='作っています';const key=JSON.stringify(x);let msg='';
   try{const r=await make(x);if(JSON.stringify(cur())===key)out={small:r.small,f:new File([r.bytes],`シール_${label(x).replace(/[\\/:*?"<>|\n]/g,'')}${x.d?'_'+x.d:''}.pdf`,{type:'application/pdf'})}}
   catch(err){msg=err.bad?`この字は入れられません：${err.bad.join(' ')}`:err.message==='load'||err.message==='font'||err instanceof TypeError&&!navigator.onLine?'最初の1回は、電波のあるところで作ってください':'作れませんでした。もう一度押してください'}
   busy=false;b.disabled=false;b.textContent='シールを作る（25枚分）';res();if(msg)say(msg);else if(out)document.getElementById('sshare').scrollIntoView({block:'center'})}
