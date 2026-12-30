@@ -53,6 +53,7 @@ nav button{flex:1;max-width:320px;font-weight:700;border:0;background:none}nav b
 #total{font-size:32px;font-weight:700}button:disabled{opacity:.45;cursor:default}.st label{font-size:14px;color:var(--sub)}.st label input{color:var(--ink)}
 .made{display:grid;grid-template-columns:minmax(0,1fr) 96px;align-items:center;margin-top:24px}
 .pk{position:relative;display:block}.row .pk input{padding:6px 30px 6px 4px}.row .pk select{position:absolute;inset:0 0 0 auto;width:30px;padding:0;border:0;color:transparent;appearance:none;-webkit-appearance:none;background:linear-gradient(45deg,transparent 50%,var(--act) 50%) 9px 19px/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,var(--act) 50%) 15px 19px/6px 6px no-repeat}.pk option,.pk optgroup{color:var(--ink);background:var(--bg)}
+#ver{font-size:13px;font-weight:500;margin-left:6px}
 #add{background:#ffe3a3;color:#3a1d17;padding:12px 16px;font-size:14px}#keep button,#keep label.f{display:block;width:100%;margin-top:10px}#keep label.f{border:1px solid var(--line);background:var(--field);border-radius:10px;padding:10px;text-align:center;cursor:pointer}#keep label.f:focus-within{outline:3px solid #ffb52e}#file{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
 #rec{width:100%;margin-top:10px;background:var(--red);border:0;color:#fff;font-weight:700;min-height:52px}
 .log{border-bottom:1px solid var(--line);padding:16px 0}.log h3{margin:0;font-size:17px}.log .big{font-size:32px;margin:4px 0}.log p{margin:0 0 8px}
@@ -63,7 +64,7 @@ nav button{flex:1;max-width:320px;font-weight:700;border:0;background:none}nav b
 [hidden]{display:none!important}
 </style></head><body>
 <div id="add" hidden><b>先にホーム画面に追加してください</b><br>下の共有ボタン →「ホーム画面に追加」。ここで打った数字は、ホーム画面のアプリには移りません。</div>
-<header><div class="in"><h1>ケーキの原価ノート</h1>
+<header><div class="in"><h1>ケーキの原価ノート <span id="ver"></span></h1>
 <div id="hc"><div id="tabs"></div>
 <div class="top"><div><small>1ホールの原価</small><div class="big" id="cost"></div><small id="sub"></small></div><div><div id="cake" aria-hidden="true"></div><i></i></div></div>
 <div id="warn" hidden></div></div></div></header>
@@ -93,6 +94,7 @@ nav button{flex:1;max-width:320px;font-weight:700;border:0;background:none}nav b
 <nav><button id="nc">ケーキ</button><button id="nb">買値</button><button id="ns">在庫</button><button id="nh">履歴</button></nav>
 <div id="toast" role="status" hidden><span></span><button id="undo">元に戻す</button></div>
 <script>{
+const V='12/30-4'; // 直したら必ず変える。開いたとき、置き場の番号と違えば新しくする
 const $=i=>document.getElementById(i),K='cake-cost-v1',U=['g','ml','個','枚','本','パック','袋'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const num=s=>{const t=String(s??'').normalize('NFKC').replace(/[,\s円]/g,'');return /^(\d+\.?\d*|\.\d+)$/.test(t)?+t:null};
@@ -230,5 +232,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 const start=d=>{view=['h','b','s'].includes(d?.view)?d.view:'c';if(d?.F)F=d.F;cnt=d?.cnt??null;cv=d?.cv??'';let s=conv(d?.S);if(!ok(s))try{s=conv(JSON.parse(localStorage.getItem(K)))}catch{}S=ok(s)?s:seed();draw()};
 if(!window.claude&&location.protocol==='https:'){$('keep').hidden=false;navigator.serviceWorker?.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{});
  $('add').hidden=!/iPhone|iPad/.test(navigator.userAgent)||navigator.standalone===true}
+$('ver').textContent='（'+V+' 版）';
+const fresher=async()=>{if(window.claude||location.protocol!=='https:'||cnt!==null||F.n||F.p||F.b)return;try{const v=(await(await fetch('./',{cache:'no-store'})).text()).match(/const V='([^']+)'/)?.[1];if(v&&v!==V&&sessionStorage.getItem('up')!==v){sessionStorage.setItem('up',v);location.reload()}}catch{}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresher()});setTimeout(fresher,300);
 const h=window.claude?.hot;h?.snapshot?.(()=>({S,view,F,cnt,cv}));h?.ready?h.ready(start):start(h?.data);
 }</script></body></html>
