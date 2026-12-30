@@ -103,7 +103,7 @@ nav button{flex:1;max-width:320px;font-weight:700;border:0;background:none}nav b
 <nav><button id="nc">ケーキ</button><button id="nb">買値</button><button id="ns">在庫</button><button id="nh">履歴</button><button id="ne">シール</button></nav>
 <div id="toast" role="status" hidden><span></span><button id="undo">元に戻す</button></div>
 <script>{
-const V='12/30-10'; // 直したら必ず変える。開いたとき、置き場の番号と違えば新しくする
+const V='12/30-11'; // 直したら必ず変える。開いたとき、置き場の番号と違えば新しくする
 const $=i=>document.getElementById(i),K='cake-cost-v1',U=['g','ml','個','枚','本','パック','袋'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const num=s=>{const t=String(s??'').normalize('NFKC').replace(/[,\s円]/g,'');return /^(\d+\.?\d*|\.\d+)$/.test(t)?+t:null};

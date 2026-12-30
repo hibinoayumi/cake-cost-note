@@ -2,13 +2,13 @@
 (()=>{
 const A=window.cakeApp,{uid,say,drop,save,now,day,nm,esc}=A;
 const V0=document.getElementById('ve'),H=595.276,MM=72/25.4,K=2950/2324,X=x=>(1550+x*K)*.045,Y=y=>(1380+y*K)*.045;
-let pdf=null,meta=[],ready=false,out=null,busy=false,talk='';
+let pdf=null,meta=[],ready=false,wrong=false,out=null,busy=false,talk='';
 // ── 元のPDFの置き場（iPhoneの中） ──
 const db=f=>new Promise((ok,ng)=>{const r=indexedDB.open('cake-seal',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onerror=()=>ng(r.error);r.onsuccess=()=>{const t=r.result.transaction('f','readwrite'),q=f(t.objectStore('f'));t.oncomplete=()=>{r.result.close();ok(q?.result)};t.onerror=t.onabort=()=>{r.result.close();ng(t.error)}}});
 const js=u=>new Promise((ok,ng)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{s.remove();ng(Error('load'))};document.head.append(s)});
 let font;const lib=async()=>{if(!window.PDFLib)await js('pdf-lib.min.js');if(!window.opentype)await js('opentype.min.js');if(!font){const r=await fetch('ipagp.ttf');if(!r.ok)throw Error('font');font=opentype.parse(await r.arrayBuffer())}};
 const cur=()=>A.S.seals?.find(x=>x.id===A.S.sc)||A.S.seals?.[0],org=x=>meta[x.p]||{};
-const seedS=()=>{if(!A.S.seals?.length&&meta.length)A.S.seals=meta.map((m,i)=>({id:uid(),p:i,n:m.n||'',m:m.m||'',t:m.n||'',q:'',d:''}))};
+const seedS=()=>{if(meta.length&&A.S.seals){if(wrong)A.S.seals=A.S.seals.filter(s=>s.n);A.S.seals.forEach(s=>{if(!meta[s.p])s.p=0});for(const [i,m] of meta.entries())if(m.n&&wrong&&!A.S.seals.some(s=>s.n===m.n))A.S.seals.push({id:uid(),p:i,n:m.n,m:m.m||'',t:m.n,q:'',d:''});if(meta.length)wrong=false}if(!A.S.seals?.length&&meta.length)A.S.seals=meta.map((m,i)=>({id:uid(),p:i,n:m.n||'',m:m.m||'',t:m.n||'',q:'',d:''}))};
 const label=x=>x.n||`${x.p+1}枚目のシール`;
 // ── 話した言葉から、日付と内容量を読む ──
 const KJ='〇一二三四五六七八九',kan=s=>{if(!/[十百]/.test(s))return [...s].map(c=>KJ.indexOf(c)).join('');let t=0,n=0;for(const c of s){if(c==='百'){t+=(n||1)*100;n=0}else if(c==='十'){t+=(n||1)*10;n=0}else n=KJ.indexOf(c)}return String(t+n)};
@@ -42,9 +42,7 @@ const layout=x=>{const o=org(x),P=pen(),boxes=[],L=X(566),R=X(2230);let small=nu
  if(x.m&&x.m!==o.m){boxes.push([L,Y(202),R,Y(545)]);const room=X(2228)-X(605);let em=EM,l,lh;for(;;em*=.97){l=wrap(x.m,em,room);lh=l.length<3?Math.max(131*K*.045,em*1.2):em*1.13;if(em*.95+(l.length-1)*lh<=Y(541)-Y(206)||em<2)break}if(em<5.5)small=Math.min(small??9,em);
   const mid=(Y(206)+Y(541))/2,h=em*.93+(l.length-1)*lh;l.forEach((s,i)=>P.t(s,X(605),l.length<3?foot(Y(l.length<2?418:352),'粉',em)+i*lh:mid-h/2+em*.82+i*lh,em))}
  if(x.q){boxes.push([L,Y(562),R,Y(701)]);const y=foot(Y(677),'個',EM),a=/^([\d.]+)(.*)$/.exec(x.q.normalize('NFKC').trim());if(a&&wide(a[1],EM)<X(880)-X(600)&&wide(a[2],EM)<R-X(890)){P.t(a[1],X(880)-wide(a[1],EM),y,EM);P.t(a[2],X(888),y,EM)}else P.t(x.q,X(605),y,fit(x.q,R-X(610)))}
- // 前に入れた日付が残っていても重ならないように、数字の場所を先に白くする。元のシールと分からないPDFは、年月日の字ごと書き直す
- if(o.n){if(x.d)[[566,1064],[1168,1436],[1528,1812]].forEach(([a,b])=>boxes.push([X(a),Y(717),X(b),Y(855)]))}
- else{boxes.push([L,Y(717),R,Y(855)]);const y=foot(Y(835),'日',EM);[['年',1066],['月',1436],['日',1809]].forEach(([c,a])=>P.t(c,X(a),y,EM))}
+ if(x.d)[[566,1064],[1168,1436],[1528,1812]].forEach(([a,b])=>boxes.push([X(a),Y(717),X(b),Y(855)]));
  if(x.d){const y=foot(Y(835),'日',EM),[a,b,c]=x.d.split('-').map(v=>String(+v));[[a,1062],[b,1432],[c,1805]].forEach(([t,p])=>P.t(t,X(p)-wide(t,EM),y,EM))}
  return {P,boxes,small}};
 const make=async x=>{await lib();const {PDFDocument,cmyk}=PDFLib,src=await PDFDocument.load(pdf.slice()),d=await PDFDocument.create(),[pg]=await d.copyPages(src,[x.p]);d.addPage(pg);d.setTitle(label(x));
@@ -59,7 +57,7 @@ const res=()=>{const x=cur(),e=document.getElementById('sres');if(!x||!e)return;
 const draw1=()=>{seedS();const x=cur();
  if(!ready){V0.innerHTML='<h2>シール</h2><p>読み込んでいます。</p>';return}
  const pick='<label class="add f" for="sfile" style="display:block;padding:10px;border-radius:10px;text-align:center;cursor:pointer">元のシール（PDF）を選ぶ</label><input id="sfile" type="file" accept="application/pdf,.pdf" hidden>';
- if(!pdf||!x){V0.innerHTML='<h2>シール</h2><p>最初に1回だけ、もらった「元のシール」のPDFを選んでください。このiPhoneの中だけに入ります。どこにも送られません。</p>'+pick;return}
+ if(!pdf||!x){V0.innerHTML='<h2>シール</h2>'+(wrong?'<p class="ok"><b>前に選んだPDFは、枠の位置が違うので、字がずれて重なっていました。</b>もらった「元のシール.pdf」を選び直してください。打った名前や原材料は残っています。</p>':'')+'<p>最初に1回だけ、もらった「元のシール.pdf」を選んでください。ほかのシールのPDFは使えません。新しいお菓子は、そのあと「＋ 増やす」で打てます。このiPhoneの中だけに入ります。どこにも送られません。</p>'+pick;return}
  V0.innerHTML=`<h2>シール</h2><div id="stabs">${A.S.seals.map(s=>`<button data-si="${esc(s.id)}" aria-pressed="${s===x}">${esc(label(s))}</button>`).join('')}<button id="snew">＋ 増やす</button></div>
 <div class="sin"><label>賞味期限<input id="sd" type="date" data-sk="d" value="${esc(x.d)}"></label><label>内容量<input id="sq" data-sk="q" value="${esc(x.q)}" placeholder="例：8個" autocomplete="off"></label></div><p id="sres" role="status"></p>
 <details id="stk"${voice?' open':''}><summary>話して入れる</summary><label for="stalk">欄を押して、キーボードのマイクで話すと、上の欄に入ります</label><input id="stalk" autocomplete="off" placeholder="例：1月20日、8個" value="${esc(talk)}"></details>
@@ -67,14 +65,14 @@ const draw1=()=>{seedS();const x=cur();
 <button id="smake"${busy?' disabled':''}>${busy?'作っています':'シールを作る（25枚分）'}</button><div id="sout"></div>
 <details style="margin-top:24px"><summary>元のシールを入れ替える</summary><p>新しいPDFをもらったときだけ使います。</p>${pick}</details>`;res()};
 let more=false,voice=false;window.drawSeal=()=>{if(A.view==='e')draw1()};
-const load=async()=>{try{const f=await db(s=>s.get('pdf'));if(f){pdf=new Uint8Array(f.b);meta=f.meta||[]}}catch{}ready=true;window.drawSeal()};
+const load=async()=>{try{const f=await db(s=>s.get('pdf'));if(f?.meta?.[0]?.n){pdf=new Uint8Array(f.b);meta=f.meta}else wrong=!!f}catch{}ready=true;window.drawSeal()};
 const on=(t,f)=>V0.addEventListener(t,e=>{e.stopPropagation();f(e)});
 on('input',e=>{const x=cur(),t=e.target;if(t.id==='stalk'){talk=t.value;const h=hear(talk),n=A.S.seals.filter(s=>s.n&&nm(talk).includes(nm(s.n))).sort((a,b)=>b.n.length-a.n.length)[0];if(n&&n!==x){A.S.sc=n.id;const at=t.selectionStart;out=null;draw1();const k=document.getElementById('stalk');k.focus();k.setSelectionRange(at,at)}const y=cur();if(h.d){y.d=h.d;document.getElementById('sd').value=h.d}if(h.q){y.q=h.q;document.getElementById('sq').value=h.q}if(h.ng)say('その日付はありません。もう一度お願いします');out=null;save();res();return}
  const k=t.dataset.sk;if(!k)return;if(k==='n'&&x.t===x.n){x.t=t.value;document.getElementById('st').value=t.value}x[k]=t.value;out=null;save();if(k==='n'){const b=V0.querySelector('#stabs [aria-pressed=true]');if(b)b.textContent=label(x)}res()});
 on('change',async e=>{if(e.target.id!=='sfile')return;const f=e.target.files[0];e.target.value='';if(!f)return;say('読み込んでいます');
- try{await lib();const b=new Uint8Array(await f.arrayBuffer()),d=await PDFLib.PDFDocument.load(b.slice()),p=d.getPages();if(!p.every(q=>Math.abs(q.getWidth()-841.89)<2&&Math.abs(q.getHeight()-H)<2)){say('このPDFは、シールの紙（A4の横向き）と形が違うので使えません');return}
-  let m=null;try{const j=JSON.parse(d.getSubject()||'');if(j.app==='cake-seal'&&Array.isArray(j.pages))m=j.pages}catch{}m??=p.map(()=>({}));const known=!!m[0]?.n;
-  await db(s=>s.put({b:b.buffer,meta:m},'pdf'));navigator.storage?.persist?.();pdf=b;meta=m;out=null;A.S.seals=(A.S.seals||[]).filter(s=>s.p<m.length);seedS();save();draw1();say(known?'元のシールを入れました':'入れました。もらった「元のシール」とは違うPDFのようです。名前と原材料は、空なら元のまま出ます')}
+ try{await lib();const b=new Uint8Array(await f.arrayBuffer()),d=await PDFLib.PDFDocument.load(b.slice()),p=d.getPages();if(!p.every(q=>Math.abs(q.getWidth()-841.89)<2&&Math.abs(q.getHeight()-H)<2)){say('このPDFは形が違うので使えません。もらった「元のシール.pdf」を選んでください');return}
+  let m=null;try{const j=JSON.parse(d.getSubject()||'');if(j.app==='cake-seal'&&Array.isArray(j.pages)&&j.pages[0]?.n&&j.pages.length===p.length)m=j.pages}catch{}if(!m){say('このPDFは枠の位置が違うので使えません。もらった「元のシール.pdf」を選んでください');return}
+  await db(s=>s.put({b:b.buffer,meta:m},'pdf'));navigator.storage?.persist?.();pdf=b;meta=m;out=null;seedS();save();draw1();say('元のシールを入れました')}
  catch(err){say(err.message==='load'||err.message==='font'?'電波のあるところで、もう一度お願いします':'読み込めませんでした。PDFのファイルか確かめてください')}});
 on('click',async e=>{const b=e.target.closest('button');if(!b)return;const x=cur();
  if(b.dataset.si){A.S.sc=b.dataset.si;talk='';out=null;save();draw1()}
