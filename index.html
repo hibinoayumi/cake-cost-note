@@ -54,6 +54,7 @@ nav button{flex:1;max-width:320px;font-weight:700;border:0;background:none}nav b
 #total{font-size:32px;font-weight:700}button:disabled{opacity:.45;cursor:default}.st label{font-size:14px;color:var(--sub)}.st label input{color:var(--ink)}
 .made{display:grid;grid-template-columns:minmax(0,1fr) 96px;align-items:center;margin-top:24px}
 .pk{position:relative;display:block}.row .pk input{padding:6px 30px 6px 4px}.row .pk select{position:absolute;inset:0 0 0 auto;width:30px;padding:0;border:0;color:transparent;appearance:none;-webkit-appearance:none;background:linear-gradient(45deg,transparent 50%,var(--act) 50%) 9px 19px/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,var(--act) 50%) 15px 19px/6px 6px no-repeat}.pk option,.pk optgroup{color:var(--ink);background:var(--bg)}
+#stabs{display:flex;gap:8px;overflow-x:auto;padding:3px 0 14px}#stabs button{flex:none}#stabs [aria-pressed=true]{background:var(--red);color:#fff;font-weight:700}.big1{font-weight:700}.big1 input{font-size:20px;min-height:54px;margin-top:4px}#sres{border:2px solid var(--act);border-radius:10px;padding:10px 14px;margin:6px 0 10px}#sres b{display:block;font-size:24px;line-height:1.35}#sres span{font-size:14px;color:var(--sub)}#sres.bad span{color:var(--act);font-weight:700}#smore{margin-top:14px}#smore label{display:block;font-size:14px;color:var(--sub);margin-top:10px}#smore textarea{width:100%;font:inherit;font-size:16px;color:inherit;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:8px}#smake,#sshare{width:100%;margin-top:16px;background:var(--red);border:0;color:#fff;font-weight:700;min-height:52px}#ve .ok{margin:16px 0 0;color:var(--ink);font-size:16px}
 #ver{font-size:13px;font-weight:500;margin-left:6px}
 #rc{margin-bottom:18px;padding-bottom:4px}#rc textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:8px}#rc .add{margin:10px 0}#rc2 .row{grid-template-columns:repeat(3,minmax(0,1fr));padding:12px 0}#rc2 .chk{grid-column:1/-1;font-size:16px;color:var(--ink)}#rc2 .off{opacity:.6;text-decoration:line-through}#rc2 .wide{grid-column:1/-1}
 #add{background:#ffe3a3;color:#3a1d17;padding:12px 16px;font-size:14px}#keep button,#keep label.f{display:block;width:100%;margin-top:10px}#keep label.f{border:1px solid var(--line);background:var(--field);border-radius:10px;padding:10px;text-align:center;cursor:pointer}#keep label.f:focus-within{outline:3px solid #ffb52e}#file{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
@@ -94,14 +95,15 @@ nav button{flex:1;max-width:320px;font-weight:700;border:0;background:none}nav b
 <div class="row" id="form"><label class="wide" for="bn">材料の名前（お店の名前は入れない）<span class="pk"><input id="bn" data-b="n" autocomplete="off" placeholder="例：卵" style="padding-left:10px"><select id="bq" aria-label="前に使った名前から選ぶ"></select></span></label><label class="wide">買ったお店（なくてもよい）<input id="bs" data-b="s" list="shops" autocomplete="off"></label><label class="wide">買った日<input type="date" id="bd" data-b="d"></label><label>値段（円）<input class="n" id="bp" data-b="p" inputmode="decimal"></label><label for="bb">買った量<span class="pk"><input class="n" id="bb" data-b="b" inputmode="decimal"><select data-qs="b" aria-label="買った量を選ぶ"></select></span></label><label>単位<select id="bu" data-b="u"></select></label><datalist id="shops"></datalist><button class="add" id="addb">この買値を残す</button></div>
 <div id="buys"></div></section>
 <section id="vs" hidden><h2>家にある材料</h2><p>最後に数えた量に、買った量を足して、作ったケーキの分を引いています。「＋ 買った」を押しまちがえたら「− 減らす」、実際の量と違っていたら「数え直す」を押してください。</p><div id="total"></div><p id="tnote"></p><div id="stock"></div></section>
+<section id="ve" hidden></section>
 <section id="vh" hidden><h2>作った履歴</h2><p>残した時の値段のまま変わりません。あとで材料が値上がりしても大丈夫です。</p><div id="logs"></div>
 <div id="keep" hidden><h2>記録の控え</h2><p>記録は、このiPhoneの中だけにあります。アイコンを消したり機種を替えたりする前に、控えを取ってください。</p><p id="bk"></p>
 <button id="out">控えを取る（LINEやファイルに保存）</button><label class="f">控えから戻す<input type="file" id="file" accept=".txt,.json,text/plain,application/json"></label><button id="clear">見本や記録を全部消して、最初から始める</button></div></section>
 </main>
-<nav><button id="nc">ケーキ</button><button id="nb">買値</button><button id="ns">在庫</button><button id="nh">履歴</button></nav>
+<nav><button id="nc">ケーキ</button><button id="nb">買値</button><button id="ns">在庫</button><button id="nh">履歴</button><button id="ne">シール</button></nav>
 <div id="toast" role="status" hidden><span></span><button id="undo">元に戻す</button></div>
 <script>{
-const V='12/30-8'; // 直したら必ず変える。開いたとき、置き場の番号と違えば新しくする
+const V='12/30-9'; // 直したら必ず変える。開いたとき、置き場の番号と違えば新しくする
 const $=i=>document.getElementById(i),K='cake-cost-v1',U=['g','ml','個','枚','本','パック','袋'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const num=s=>{const t=String(s??'').normalize('NFKC').replace(/[,\s円]/g,'');return /^(\d+\.?\d*|\.\d+)$/.test(t)?+t:null};
@@ -229,7 +231,7 @@ function draw(){
  $('items').innerHTML=R.filter((_,i)=>!c.items[i].g).join('');$('packs').innerHTML=R.filter((_,i)=>c.items[i].g).join('');
  c.items.forEach((_,i)=>when2(i));
  P=past();$('pick').innerHTML='<option value="">＋ 材料を足す</option><option value="*">新しい材料</option>'+P.map((m,i)=>`<option value="${i}">${esc(m.n)}（${m.f?'いつもの':'前回の'}値段で）</option>`).join('');
- const v=view==='h';const w=view==='b';$('vc').hidden=$('hc').hidden=view!=='c';$('vb').hidden=!w;$('vs').hidden=view!=='s';$('ns').setAttribute('aria-pressed',view==='s');$('nb').setAttribute('aria-pressed',w);$('vh').hidden=!v;$('nc').setAttribute('aria-pressed',view==='c');$('nh').setAttribute('aria-pressed',v);
+ const v=view==='h';const w=view==='b';$('vc').hidden=$('hc').hidden=view!=='c';$('vb').hidden=!w;$('vs').hidden=view!=='s';$('ns').setAttribute('aria-pressed',view==='s');$('nb').setAttribute('aria-pressed',w);$('vh').hidden=!v;$('ve').hidden=view!=='e';$('ne').setAttribute('aria-pressed',view==='e');window.drawSeal?.();$('nc').setAttribute('aria-pressed',view==='c');$('nh').setAttribute('aria-pressed',v);
  $('bu').innerHTML=U.map(u=>`<option>${u}</option>`).join('');for(const k of ['n','s','p','b','u'])$('b'+k).value=F[k]??'';$('bd').value=F.d||now().slice(0,10);document.querySelector('[data-qs=b]').innerHTML=qopt(F.u);
  const names=[...new Map([...S.buys,...S.cakes.flatMap(c=>c.items.filter(i=>!i.f))].filter(x=>nm(x.n)).map(x=>[nm(x.n),x.n])).values()];
  const op=a=>a.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
@@ -287,7 +289,7 @@ $('pick').onchange=e=>{const v=e.target.value;if(!v)return;edited();
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.op){open=+d.op;draw();if(open>=0)$('p'+open).focus()}
  else if(d.dl)drop('履歴を消しました（使った分は在庫に戻しました）',()=>S.log=S.log.filter(l=>l.id!==d.dl));
- else if(b.id==='nc'||b.id==='nh'||b.id==='nb'||b.id==='ns'){view=b.id[1];go()}
+ else if(b.id==='nc'||b.id==='nh'||b.id==='nb'||b.id==='ns'||b.id==='ne'){view=b.id[1];go()}
  else if(d.db)drop('買値の記録を消しました（在庫からも引きました）',()=>S.buys=S.buys.filter(x=>x.id!==d.db));
  else if(d.co){cnt=d.co;cv='';draw();$('cv').focus()}
  else if(d.cs){const x=stock(d.cs),q=num(cv);if(q===null)say('今ある量を、数字で打ってください');else{cnt=null;drop(`数え直しました：${x.n} ${qty(q,x.u)}`,()=>S.counts.push({id:uid(),n:x.n,u:x.u,q,at:stamp()}))}}
@@ -310,11 +312,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.id==='dup'){edited();const c=JSON.parse(JSON.stringify(cake()));c.id=uid();c.n+='（写し）';S.cakes.push(c);S.cur=c.id;go()}
  else if(b.id==='delc')drop('ケーキを消しました',()=>{const f=fresh(),me=cake(),nx=grp(me).find(x=>x!==me);S.cakes=S.cakes.filter(c=>c!==me);if(!S.cakes.length)S.cakes.push(f);S.cur=(nx||S.cakes[0]).id});
  else if(b.id==='undo'&&old){S=JSON.parse(old);old=null;if(LR){R=LR;LR=null;$('rc').open=true}$('toast').hidden=true;draw()}});
-const start=d=>{view=['h','b','s'].includes(d?.view)?d.view:'c';if(d?.F)F=d.F;R=d?.R??null;if(d?.rt)$('rtext').value=d.rt;if(R||d?.rt)$('rc').open=true;cnt=d?.cnt??null;cv=d?.cv??'';let s=conv(d?.S);if(!ok(s))try{s=conv(JSON.parse(localStorage.getItem(K)))}catch{}S=ok(s)?s:seed();draw()};
+const start=d=>{view=['h','b','s','e'].includes(d?.view)?d.view:'c';if(d?.F)F=d.F;R=d?.R??null;if(d?.rt)$('rtext').value=d.rt;if(R||d?.rt)$('rc').open=true;cnt=d?.cnt??null;cv=d?.cv??'';let s=conv(d?.S);if(!ok(s))try{s=conv(JSON.parse(localStorage.getItem(K)))}catch{}S=ok(s)?s:seed();draw()};
 if(!window.claude&&location.protocol==='https:'){$('keep').hidden=false;navigator.serviceWorker?.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{});
  $('add').hidden=!/iPhone|iPad/.test(navigator.userAgent)||navigator.standalone===true}
 $('ver').textContent='（'+V+' 版）';
-const fresher=async()=>{if(window.claude||location.protocol!=='https:'||cnt!==null||R||$('rtext').value||F.n||F.s||F.p||F.b)return;try{const v=(await(await fetch('./',{cache:'no-store'})).text()).match(/const V='([^']+)'/)?.[1];if(v&&v!==V&&sessionStorage.getItem('up')!==v){sessionStorage.setItem('up',v);location.reload()}}catch{}};
+const fresher=async()=>{if(window.sealBusy?.()||window.claude||location.protocol!=='https:'||cnt!==null||R||$('rtext').value||F.n||F.s||F.p||F.b)return;try{const v=(await(await fetch('./',{cache:'no-store'})).text()).match(/const V='([^']+)'/)?.[1];if(v&&v!==V&&sessionStorage.getItem('up')!==v){sessionStorage.setItem('up',v);location.reload()}}catch{}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresher()});setTimeout(fresher,300);
+window.cakeApp={get S(){return S},get view(){return view},uid,say,drop,save,now,day,nm,esc}; // シール（seal.js）が使う受け渡し口
 const h=window.claude?.hot;h?.snapshot?.(()=>({S,view,F,cnt,cv,R,rt:$('rtext').value}));h?.ready?h.ready(start):start(h?.data);
-}</script></body></html>
+}</script>
+<script src="seal.js"></script></body></html>
